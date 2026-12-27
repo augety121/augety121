@@ -410,10 +410,14 @@ class ProfileTests(unittest.TestCase):
                 ("(min-width: 0px)", "", ""),
             )
             for key, sources in zip(keys, parser.items):
-                if key.startswith("cover-"):
+                if key.startswith(("cover-", "action-")):
+                    if key.startswith("cover-"):
+                        limit, narrow = 389, "gutter"
+                    else:
+                        limit, narrow = 359, "download" if key == "action-applykit" else "go"
                     for item, suffix, extra in zip(sources, ["-static", ""], [" and (prefers-reduced-motion: reduce)", ""]):
-                        self.assertEqual(item["media"], "(max-width: 383px)" + extra)
-                        self.assertEqual(item["srcset"], f"./assets/profile/hero-scene-mobile-{lang}{suffix}.svg#gutter")
+                        self.assertEqual(item["media"], f"(max-width: {limit}px)" + extra)
+                        self.assertEqual(item["srcset"], f"./assets/profile/hero-scene-mobile-{lang}{suffix}.svg#{narrow}")
                     sources = sources[2:]
                 # The ordinary calendar is the default view of the activity file.
                 self.assertEqual(len(sources), 3 if key == "calendar" else 4)
@@ -480,7 +484,7 @@ class ProfileTests(unittest.TestCase):
                          "ApplyKit/releases", "jianlitianxie#使用", "EVALUATION-PROJECTS.md", "IMPLEMENTATION-STATUS.md"):
                 self.assertIn(link, library)
             for item in ("Go", "Python", "Kotlin", "Docker", "PostgreSQL", "Redis", "TypeScript", "GitHub Actions"):
-                self.assertIn(item, notes)
+                self.assertIn(item, notes.replace("&nbsp;", " "))
             for key in ("craft", "stack"):
                 self.assertIn(f'id="{key}"', notes)
             for previous in ("focus-", "craft-", "toolbox-"):

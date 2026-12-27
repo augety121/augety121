@@ -18,7 +18,7 @@ Each link in the README is a normal GitHub anchor. It wraps a responsive picture
 
 ## Project guides and notes
 
-The first disclosure pairs each project's miniature cover with a primary action. Source links and supporting documents stay in the README. Below 384 px the cover leaves room for the text. The second disclosure uses the [issue-tracker example](https://github.com/augety121/MCP-State-Twin#快速开始). The two branches start from one open issue. Creating another leaves two open, while closing the original leaves none.
+The first disclosure pairs each project's miniature cover with a primary action. Source links and supporting documents stay in the README. Below 390 px the cover leaves room for text. Below 360 px the actions use icons and retain their accessible names. The second disclosure uses the [issue-tracker example](https://github.com/augety121/MCP-State-Twin#快速开始). Both branches start from one open issue. Creating another leaves two open, while closing the original leaves none.
 
 The heading strips use the video, game, marketing and image backgrounds from [OpenDesign](https://open-design.ai/zh/#top). The five book covers use the matching thumbnails, including [Motion](https://open-design.ai/_astro/core/card-motion-portal.DNeXB-T8.webp). Their original rights remain with their respective owners.
 

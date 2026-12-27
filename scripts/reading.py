@@ -22,7 +22,7 @@ def panel(width, height, title, body):
     )
 
 
-def cover(key):
+def cover(key, mobile):
     """A real photograph on a compact bound volume, with the gutter inside the image."""
     photo = reading_art()["books"][key]
     body = f"""<defs>
@@ -40,7 +40,7 @@ def cover(key):
 <g clip-path="url(#book-{key})">{image(photo,4,5,81,97,'xMidYMid slice')}
 <rect x="4" y="6" width="81" height="94" fill="url(#spine-{key})"/>
 <path d="M7 100H82" stroke="white" opacity=".55"/></g>"""
-    return panel(110, 114, key, body)
+    return panel(87 if mobile else 103, 114, key, body)
 
 
 def divider(key, lang, mobile):
@@ -80,14 +80,17 @@ def action(key, lang, mobile):
         "resume": ("填写指南", "指南", "Filling guide", "Guide"),
     }
     label = labels[key][(lang == "en") * 2 + mobile]
-    width = 142 if mobile else 348
+    width = 116 if mobile else 348
     w = width - 6
-    size = (29 if lang == "zh" else 26) if mobile else 30
+    size = (31 if lang == "zh" else 27) if mobile else 30
     body = """<style>.control{fill:#EDF2F6}.control-label{color:#172634}
 @media(prefers-color-scheme:dark){.control{fill:#222E3B}.control-label{color:#ECF6FF}}</style>"""
     body += f'<rect class="control" x="3" y="14" width="{w}" height="76" rx="38"/>'
-    body += f'<g class="control-label"><text x="{width/2-16}" y="62" fill="currentColor" font-weight="600" font-size="{size}" text-anchor="middle">{escape(label)}</text>'
-    body += jump(width - (38 if mobile else 52), 39, 25, stroke=2) + "</g>"
+    tx = width / 2 if mobile else width / 2 - 16
+    body += f'<g class="control-label"><text x="{tx}" y="62" fill="currentColor" font-weight="600" font-size="{size}" text-anchor="middle">{escape(label)}</text>'
+    if not mobile:
+        body += jump(width - 52, 39, 25, stroke=2)
+    body += "</g>"
     return panel(width, 104, label, body)
 
 
@@ -113,7 +116,7 @@ def experiment(lang, mobile):
     for i, (method, count) in enumerate((("create_issue", 2), ("close_issue", 0))):
         tone = "resultB" if i else "resultA"
         title = (("A 新建Issue", "B 关闭原Issue") if zh else ("A Create issue", "B Close issue"))[i]
-        note = "个未关闭" if zh else "open"
+        note = "条未关闭" if zh else "open"
         body += f'<g transform="translate({i * half} 0)">'
         first, second = (62, 110) if mobile else (90, 140)
         x = 29 if mobile else 54
@@ -129,9 +132,16 @@ def experiment(lang, mobile):
 def shelf(lang, mobile):
     panels = {k: divider(k, lang, mobile) for k in ("library", "notebook")}
     for key in ("twin", "hashmm", "autumn", "applykit", "resume"):
-        panels["cover-" + key] = cover(key)
+        panels["cover-" + key] = cover(key, mobile)
         panels["action-" + key] = action(key, lang, mobile)
     if mobile:
+        # GitHub adds 20 px inside each floated image. Let the text take priority.
         panels["gutter"] = panel(2, 114, "", "")
+        panels["go"] = panel(50, 104, "Open", '<g class="letter">' + jump(5, 32, 40) + "</g>")
+        panels["download"] = panel(
+            50, 104, "Download",
+            '<path class="letter" d="M25 31V59M12 46L25 59 38 46M7 60V70H43V60" '
+            'fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+        )
     panels["example"] = experiment(lang, mobile)
     return panels
