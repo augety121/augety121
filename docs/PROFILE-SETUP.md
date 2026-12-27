@@ -9,6 +9,7 @@
 - [build_profile_assets.py](../scripts/build_profile_assets.py)中的`PROJECTS`和`SHORT`分别维护常规与窄屏文案。
 - [project_marks.py](../scripts/project_marks.py)绘制入口中的倾斜缩略图和箭头。每行两个项目各占一半宽度，同一行两个链接之间不要插入空格或换行。
 - [设计说明](DESIGN-NOTES.md)记录底图、字号、颜色和字体来源。
+- [reading.py](../scripts/reading.py)生成两个折叠标题、五本项目手册、操作按钮和Issue对比图。目录中的项目名和辅助链接保留为可复制的文字。修改入口时请同步检查两份README中的实际地址和替代文字。
 
 日常构建只使用Python标准库。在仓库根目录运行以下命令。
 
@@ -18,7 +19,7 @@ python scripts/frame_contribution_snake.py
 python -m unittest discover -s tests -v
 ```
 
-第一条命令生成84份设计资源。第二条命令使用已有的贪吃蛇和真实贡献日历，保留原始动画、日期和次数。测试会比较生成结果和仓库文件。提交时一并包含脚本及对应图片。
+第一条命令生成92份设计资源，其中包括8份按语言、屏幕尺寸和动效偏好区分的首屏图。第二条命令将最新统计和贡献日历放入同一文件，保留原始动画、日期和次数。更新统计后也要执行第二条命令。测试会比较生成结果和仓库文件。提交时一并包含脚本及对应图片。
 
 当新增的文字超出现有字形集时，使用安装了`fonttools`的开发环境和Manrope、Noto Sans SC的可变字重TTF文件及DM Serif Text常规体，先重建字形，再执行上述命令。常规统计刷新无需字体文件。
 

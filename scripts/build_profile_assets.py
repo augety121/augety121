@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Build the bilingual GitHub profile from local artwork and portable type outlines."""
+from base64 import b64encode
+from dataclasses import dataclass
 from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from project_marks import box, image, jump, thumbnail
+from reading import shelf
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "profile"
@@ -129,19 +133,96 @@ STUDIO_CSS = """.night{display:none}.letter{color:#162D40}
 @media(prefers-color-scheme:dark){.day{display:none}.night{display:inline}.letter{color:#fff}}"""
 
 
-def tile(key, mobile, title, body, motion=""):
+@dataclass(frozen=True)
+class Part:
+    key: str
+    mobile: bool
+    title: str
+    body: str
+    motion: str = ""
+
+
+def intro(lang, mobile=False):
+    return tile(_intro(lang, mobile))
+
+
+def hero(lang, animated, mobile=False):
+    return tile(_hero(lang, animated, mobile))
+
+
+def project(lang, animated, mobile=False):
+    return tile(_project(lang, animated, mobile))
+
+
+def project_card(key, lang, animated, mobile=False):
+    return tile(_project_card(key, lang, animated, mobile))
+
+
+def footer(lang, animated, mobile=False):
+    return tile(_footer(lang, animated, mobile))
+
+
+def scene(lang, animated, mobile=False):
+    """Share a single resource between the project links and both disclosures."""
     layout = studio(mobile)
     w, h = layout["width"], layout["height"]
-    part = layout["parts"][key]
-    x, y, width, height = (part[k] for k in ("x", "y", "w", "h"))
-    title = escape(title, quote=True)
+    parts = [_intro(lang, mobile), _hero(lang, animated, mobile)]
+    parts.extend(_project_card(key, lang, animated, mobile) for key in PROJECTS)
+    parts.append(_footer(lang, animated, mobile))
+    views, pieces, effects = [], [], []
+    for item in parts:
+        zone = layout["parts"][item.key]
+        bounds = " ".join(str(zone[n]) for n in ("x", "y", "w", "h"))
+        views.append(f'<view id="{item.key}" viewBox="{bounds}" preserveAspectRatio="none"/>')
+        # The four detail clips and animation selectors share one SVG namespace.
+        part = item.body.replace('id="crop"', f'id="crop-{item.key}"').replace('url(#crop)', f'url(#crop-{item.key})')
+        pieces.append(f'<g id="content-{item.key}">{part}</g>')
+        if item.motion:
+            css = item.motion.replace(".detail{", f"#content-{item.key} .detail{{")
+            if item.key == "footer":
+                css = css.replace("hint", "footerHint")
+            effects.append(css)
+    title = escape("augety121 · " + BIO[lang == "en"])
+    style = STUDIO_CSS
+    if animated:
+        style += "\n".join(dict.fromkeys("\n".join(effects).splitlines()))
+        style += "\n@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+    backdrop = ""
+    for theme, name, gradient in (("day", "design", "sky"), ("night", "motion", "tint")):
+        data = b64encode((ART / f"{name}.jpg").read_bytes()).decode("ascii")
+        layer = image(data, 0, 0, w, h, "xMidYMid slice")
+        backdrop += f'<g class="{theme}">{layer}' + box(0, 0, w, h, 0, f"url(#{gradient})") + "</g>"
+    # Do not set absolute width or height. Each view supplies its intrinsic ratio.
+    artwork = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">
+<title>{title}</title>
+{"".join(views)}
+<defs>{scene_defs(w, h, mobile)}<style>{style}</style></defs>
+<g clip-path="url(#scene)">{backdrop}{"".join(pieces)}</g>
+</svg>
+"""
+    return add_views(artwork, shelf(lang, mobile))
+
+
+def add_views(document, panels):
+    """Expose generated panels by fragment without changing the default view."""
+    _, _, width, bottom = map(int, ET.fromstring(document).get("viewBox").split())
+    opening, _, body = document.partition(">")
+    opening = opening.replace(f' width="{width}" height="{bottom}"', "")
+    layers = [opening + ">" + body.rsplit("</svg>", 1)[0]]
+    for name, panel in panels.items():
+        _, _, w, h = map(int, ET.fromstring(panel).get("viewBox").split())
+        y = bottom + 4
+        layers.append(f'<view id="{name}" viewBox="0 {y} {w} {h}" preserveAspectRatio="none"/>')
+        # Nested SVGs share clip IDs with their parent document.
+        panel = panel.replace('id="frame"', f'id="frame-{name}"').replace("url(#frame)", f"url(#frame-{name})")
+        layers.append(panel.replace("<svg ", f'<svg id="content-{name}" y="{y}" ', 1))
+        bottom = y + h
+    return "".join(layers) + "</svg>\n"
+
+
+def scene_defs(w, h, mobile):
     radius = 48 if mobile else 34
-    css = STUDIO_CSS
-    if motion:
-        css += motion + "\n@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
-    # The frame follows only the four outside corners. Intersecting it with
-    # the SVG viewport leaves all edges between adjacent links perfectly flat.
-    defs = f"""<clipPath id="scene"><rect width="{w}" height="{h}" rx="{radius}"/></clipPath>
+    return f"""<clipPath id="scene"><rect width="{w}" height="{h}" rx="{radius}"/></clipPath>
 <linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="{h}">
 <stop stop-color="#003E68" stop-opacity=".36"/><stop offset=".28" stop-color="#043756" stop-opacity=".43"/>
 <stop offset=".54" stop-color="#527DA0" stop-opacity="0"/>
@@ -151,6 +232,22 @@ def tile(key, mobile, title, body, motion=""):
 </linearGradient>
 <filter id="soft" x="-40%" y="-75%" width="180%" height="250%" color-interpolation-filters="sRGB">
 <feGaussianBlur stdDeviation="14"/></filter>"""
+
+
+def tile(item):
+    key, mobile = item.key, item.mobile
+    title, body, motion = item.title, item.body, item.motion
+    layout = studio(mobile)
+    w, h = layout["width"], layout["height"]
+    part = layout["parts"][key]
+    x, y, width, height = (part[k] for k in ("x", "y", "w", "h"))
+    title = escape(title, quote=True)
+    css = STUDIO_CSS
+    if motion:
+        css += motion + "\n@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+    # The frame follows only the four outside corners. Intersecting it with
+    # the SVG viewport leaves all edges between adjacent links perfectly flat.
+    defs = scene_defs(w, h, mobile)
     art = ""
     for theme, name, gradient in (("day", "design", "sky"), ("night", "motion", "tint")):
         layer = image(part[name], x, y, width, height)
@@ -163,16 +260,16 @@ def tile(key, mobile, title, body, motion=""):
 """
 
 
-def intro(lang, mobile=False):
+def _intro(lang, mobile=False):
     title = "中文" if lang == "en" else "English"
     x = studio(mobile)["width"] - (77 if mobile else 68)
     y = 74 if mobile else 56
     content = label(title, x, y, 31 if mobile else 22, color="currentColor", face="medium", align="right")
     content += jump(x + 9, y - (25 if mobile else 18), 30 if mobile else 22, stroke=1.95)
-    return tile("intro", mobile, title, f'<g class="letter">{content}</g>')
+    return Part("intro", mobile, title, f'<g class="letter">{content}</g>')
 
 
-def hero(lang, animated, mobile=False):
+def _hero(lang, animated, mobile=False):
     bio = BIO[lang == "en"]
     x, y = (360, 263) if mobile else (600, 150)
     body = '<g class="letter">'
@@ -188,14 +285,14 @@ def hero(lang, animated, mobile=False):
     motion = """.gleam{animation:pass 12s cubic-bezier(.24,.72,.38,1) infinite}
 @keyframes pass{0%,32%,100%{opacity:0;transform:translate(-120px,25px)}
 7%{opacity:.8}26%{opacity:0;transform:translate(47px,-10px)}}"""
-    return tile("hero", mobile, "augety121 · " + bio, body, motion if animated else "")
+    return Part("hero", mobile, "augety121 · " + bio, body, motion if animated else "")
 
 
 def hero_mobile(lang, animated):
     return hero(lang, animated, True)
 
 
-def project(lang, animated, mobile=False):
+def _project(lang, animated, mobile=False):
     en = lang == "en"
     name, description, status = PROJECTS["twin"][en]
     x, y, width, height, radius = (44, 417, 632, 225, 44) if mobile else (196, 270, 808, 153, 36)
@@ -216,16 +313,16 @@ def project(lang, animated, mobile=False):
     body += '<g class="open">' + jump(cx - 17, cy - 17, 34, "white", 1.6) + '</g>'
     motion = """.open{animation:hint 12s ease-in-out infinite}
 @keyframes hint{0%,22%,40%,100%{transform:none}29%{transform:translate(4px,-4px)}}"""
-    return tile("twin", mobile, " · ".join((name, status, description)), body, motion if animated else "")
+    return Part("twin", mobile, " · ".join((name, status, description)), body, motion if animated else "")
 
 
 def project_mobile(lang, animated):
     return project(lang, animated, True)
 
 
-def project_card(key, lang, animated, mobile=False):
+def _project_card(key, lang, animated, mobile=False):
     if key == "twin":
-        return project(lang, animated, mobile)
+        return _project(lang, animated, mobile)
     en = lang == "en"
     name, description, status = PROJECTS[key][en]
     part = studio(mobile)["parts"][key]
@@ -243,10 +340,10 @@ def project_card(key, lang, animated, mobile=False):
     delay = 4 + list(SHORT).index(key) * .7
     motion = f""".detail{{animation:breathe 12s ease-in-out {delay:g}s infinite}}
 @keyframes breathe{{0%,30%,100%{{transform:none}}13%{{transform:scale(1.13)}}}}"""
-    return tile(key, mobile, " · ".join(v for v in (name, status, description) if v), body, motion if animated else "")
+    return Part(key, mobile, " · ".join(v for v in (name, status, description) if v), body, motion if animated else "")
 
 
-def footer(lang, animated, mobile=False):
+def _footer(lang, animated, mobile=False):
     title = "全部仓库" if lang == "zh" else ("All repos" if mobile else "All repositories")
     width, height = (223 if lang == "en" else 211, 72) if mobile else (241 if lang == "en" else 169, 56)
     layout = studio(mobile)
@@ -259,7 +356,7 @@ def footer(lang, animated, mobile=False):
     body += '<g class="jump">' + jump(x + width - size - 20, y + (height - size) / 2, size, "#15191E") + '</g>'
     motion = """.jump{animation:hint 12s ease-in-out 8s infinite}
 @keyframes hint{0%,23%,100%{transform:none}11%{transform:translate(3px,-3px)}}"""
-    return tile("footer", mobile, title, body, motion if animated else "")
+    return Part("footer", mobile, title, body, motion if animated else "")
 
 
 def footer_mobile(lang, animated):
@@ -406,7 +503,7 @@ def toolbox_mobile(lang, animated):
 
 
 def assets():
-    renderers = {"hero": hero, "focus": focus, "craft": craft, "toolbox": toolbox, "footer": footer}
+    renderers = {"hero-scene": scene, "hero": hero, "focus": focus, "craft": craft, "toolbox": toolbox, "footer": footer}
     for lang in ("zh", "en"):
         for mobile in (False, True):
             variant = "-mobile" if mobile else ""
