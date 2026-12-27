@@ -1,25 +1,21 @@
-# Profile design notes
+# Studio layout
 
-This profile reads as one page inside GitHub's own layout. A panoramic image opens the page. The name, introduction and language switch share a single line of navigation below the artwork. Five equal project rows lead directly to their repositories. Each row has a distinct illustration, a title, a sentence and an arrow. Activity data follows the project list. Guides, downloads and the engineering notes live in two native disclosure sections.
+The profile is a single illustrated scene with seven working links. The language control is in the top right. The centred name and one-line introduction lead to MCP State Twin, the featured repository. Four smaller links use angled photographs. The final link opens all public repositories. The activity strip and the contribution calendar sit below the illustration.
 
-## Cover
+## Artwork and themes
 
-The two local panoramas in [assets/profile/art](../assets/profile/art/) are UI-free versions reconstructed from screenshots of the [OpenDesign studio backgrounds](https://open-design.ai/zh/#top). The first uses sky blue, apricot and coral brushwork. The second shows a film wall. They crossfade over 20 seconds. The static cover shows the brushwork. The wide view keeps the 2.35:1 composition and the narrow view keeps the focal point in the centre. Only the cover embeds these images.
+The local [sky](../assets/profile/art/design.jpg) and [film wall](../assets/profile/art/motion.jpg) are the owner's two selected, UI-free reconstructions of the [OpenDesign studio backgrounds](https://open-design.ai/zh/#top). They were made from the supplied screenshots. Light colour schemes show the sky and dark lettering. Dark schemes show the film wall and white lettering. The project buttons keep their light paper surface in both. The artwork follows the colour scheme in both languages.
 
-## Layout and type
+The four photographic details use OpenDesign's [design](https://open-design.ai/_astro/core/card-branding-sky.CkD9Z_H_.webp), [social](https://open-design.ai/_astro/core/card-social.C1tTT1ES.webp), [image](https://open-design.ai/_astro/core/card-image.A9u97J5J.webp) and [video](https://open-design.ai/_astro/core/card-video.CAwvdHf4.webp) thumbnails. Their original rights remain with their respective owners. The small local copies are embedded in the SVG files so the profile makes no requests to OpenDesign.
 
-The project illustrations are drawn on a common 120-unit grid in [project_marks.py](../scripts/project_marks.py). All rows use the same baselines and margins. A short version of each description fits the phone view. The project name, description and release status also appear in the image alternative text. Links and text in the two disclosures remain selectable.
+## Link geometry
 
-[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) provide the display glyphs. The checked-in [lettering.json](../assets/profile/art/lettering.json) contains a small set of paths and advances on a 1,000-unit grid. See the [font licenses](../assets/profile/art/OFL.txt). There is no external font request.
+Each link in the README is a normal GitHub anchor. It wraps a responsive picture covering the corresponding part of the illustration. The desktop scene is 1200 × 752 and the phone scene is 720 × 1160. The four smaller projects occupy two rows with two half-width images on each row. Keep the links in a pair adjacent. A space or line break between them can move the second image to the next line. The source images use the same crop for every link in a row. The clips round only the outside corners.
 
-| Element | Light | Dark |
-| --- | --- | --- |
-| Paper | `#FFFFFF` | `#0D1117` |
-| Primary type | `#132433` | `#F0F6FC` |
-| Secondary type | `#526376` | `#B6C5D3` |
-| Action | `#1069B5` | `#79C3FF` |
-| Rule | `#E4EAF0` | `#2E3B47` |
+The [optional preparation script](../scripts/pack_profile_art.cjs) crops the two backgrounds and encodes the detail photographs into [studio.json](../assets/profile/art/studio.json). Rebuild the pack only after changing the art or the link boundaries. With Node.js and Sharp available, run `node scripts/pack_profile_art.cjs /path/to/Cards`. The source folder should contain the four WebP thumbnails named in the script. Daily builds read the checked-in pack with Python alone.
 
-## Rendering
+## Lettering and motion
 
-The SVGs select the palette with `prefers-color-scheme`. GitHub's native `picture` support handles narrow layouts and reduced motion. The static and animated variants have matching view boxes. The contribution animation and the static calendar use the same area. The [maintenance guide](PROFILE-SETUP.md) covers reproduction and data updates.
+[DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) draws the name. [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) draw the labels. The repository holds the [letter outlines](../assets/profile/art/lettering.json) and [font licences](../assets/profile/art/OFL.txt). A thin glint moves past the name, followed by small accents in the links. The static variants keep the same layout in both colour schemes. Each link has alternative text, and the two disclosures contain selectable descriptions and direct documentation links.
+
+See the [maintenance guide](PROFILE-SETUP.md) for the build and manual checks.

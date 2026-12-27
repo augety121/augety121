@@ -11,7 +11,6 @@ from build_profile_assets import OUT, MUTED, label, svg, text
 
 QUERY = """query Profile($login: String!, $after: String) {
   user(login: $login) {
-    followers { totalCount }
     repositories(first:100, after:$after, ownerAffiliations:[OWNER], isFork:false, privacy:PUBLIC) {
       totalCount nodes { stargazerCount }
       pageInfo { hasNextPage endCursor }
@@ -47,7 +46,11 @@ def fetch_profile(token, username):
         repos = user["repositories"]
         if profile is None:
             calendar = user["contributionsCollection"]["contributionCalendar"]
-            profile = {"repositories": repos["totalCount"], "followers": user["followers"]["totalCount"], "contributions": calendar["totalContributions"], "weeks": calendar["weeks"]}
+            profile = {
+                "repositories": repos["totalCount"],
+                "contributions": calendar["totalContributions"],
+                "weeks": calendar["weeks"],
+            }
         stars += sum(r["stargazerCount"] for r in repos["nodes"])
         page = repos["pageInfo"]
         if not page["hasNextPage"]:
@@ -73,7 +76,6 @@ def render_stats(profile, lang, mobile=False):
         ("repositories", "公开原创仓库", "Public non-fork repos", "原创仓库", "Repos"),
         ("stars", "获得星标", "Stars received", "获得星标", "Stars"),
         ("contributions", "近一年贡献", "Yearly contributions", "一年贡献", "Contribs"),
-        ("followers", "关注者", "Followers", "关注者", "Followers"),
     ]
     description = [title, stamp]
     for i, (key, cn, en, narrow_cn, narrow_en) in enumerate(metrics):
@@ -82,12 +84,10 @@ def render_stats(profile, lang, mobile=False):
         full = cn if zh else en
         description.append(f"{full} {number}")
         caption = (narrow_cn if zh else narrow_en) if mobile else full
-        x = (i + .5) * w / 4
-        body += label(number, x, 180 if mobile else 185, 53 if mobile else 62, bold=True, spacing=-24, align="center")
-        body += label(caption,x,235 if mobile else 239,29 if mobile else 25,color=MUTED,align="center")
-    return svg(body,255, " · ".join(description), False, w)
-
-
+        x = (i + .5) * w / len(metrics)
+        body += label(number, x, 180 if mobile else 185, 60 if mobile else 62, bold=True, spacing=-24, align="center")
+        body += label(caption, x, 235 if mobile else 239, 32 if mobile else 26, color=MUTED, align="center")
+    return svg(body, 255, " · ".join(description), False, w)
 
 
 def render_calendar(profile):
