@@ -1,3 +1,4 @@
+from base64 import b64decode
 import re
 from html.parser import HTMLParser
 import sys
@@ -46,22 +47,65 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(len(parser.project_anchors), 5)
             self.assertTrue(all(depth == 0 for _, depth in parser.project_anchors))
             before_projects = source.split('<a id="work">')[0]
-            self.assertIn("<details>", before_projects)
-            self.assertIn("</details>", before_projects)
+            self.assertEqual(before_projects.count("<picture>"), 1)
+            self.assertEqual(source.count("<details>"), 2)
+            self.assertLess(source.index('id="project-resume"'), source.index("<details>"))
+            self.assertLess(source.rindex("</details>"), source.index('id="activity"'))
 
     def test_project_visual_hierarchy_and_mobile_type(self):
         ns = "{http://www.w3.org/2000/svg}"
         for lang in ("zh", "en"):
-            for key in visuals.PROJECT_CARDS:
-                desktop = ET.fromstring(visuals.project_card(key, lang, True))
-                self.assertEqual(desktop.attrib["height"], "260")
-                self.assertTrue(any(el.attrib.get("class") == "project-flow" for el in desktop.iter()))
-                self.assertFalse(any(el.attrib.get("class") == "project-motif" for el in desktop.iter()))
-                mobile = ET.fromstring(visuals.project_card(key, lang, True, True))
-                labels = mobile.findall(f".//{ns}text")
-                self.assertTrue(all(int(el.attrib["font-size"]) >= 26 for el in labels))
-                self.assertTrue(all(int(el.attrib["y"]) < 260 for el in labels))
-                self.assertTrue(any(el.attrib.get("class") == "flow-slow" for el in mobile.iter()))
+            name = "README.md" if lang == "zh" else "README.en.md"
+            readme = (ROOT / name).read_text(encoding="utf-8")
+            for mobile in (False, True):
+                for key, (title, _, _) in visuals.FEATURES.items():
+                    root = ET.fromstring(visuals.feature(key, lang, True, mobile))
+                    self.assertEqual(root.attrib["height"], "320" if mobile else "260")
+                    self.assertIsNotNone(root.find(f'.//{ns}path[@aria-label="{title}"]'))
+                    self.assertEqual(len(root.findall(f".//{ns}image")), 1)
+                    labels = root.findall(f".//{ns}text")
+                    self.assertEqual(len(labels), 3 if mobile else 2)
+                    for label in labels:
+                        self.assertGreaterEqual(int(label.attrib["font-size"]), 26 if mobile else 24)
+                        self.assertLess(int(label.attrib["y"]), int(root.attrib["height"]))
+                for key in ("autumn", "applykit", "resume"):
+                    icon = ET.fromstring(visuals.project_card(key, lang, True, mobile))
+                    self.assertEqual(icon.attrib["width"], icon.attrib["height"])
+                    self.assertIsNotNone(icon.find(f'.//{ns}path[@class="icon"]'))
+                    block = readme.split(f'id="project-{key}"', 1)[1].split("</p>", 1)[0]
+                    self.assertIn('width="48" height="48"', block)
+                    self.assertIn("<strong><a ", block)
+                    self.assertTrue(block.split("<br/>", 1)[1].strip())
+
+    def test_hero_uses_selected_local_art(self):
+        ns = "{http://www.w3.org/2000/svg}"
+        for mobile in (False, True):
+            for lang in ("en", "zh"):
+                for animated in (False, True):
+                    root = ET.fromstring(visuals.hero(lang, animated, mobile))
+                    self.assertIsNotNone(root.find(f'.//{ns}path[@aria-label="augety121"]'))
+                    layers = root.findall(f".//{ns}image")
+                    expected = ["motion", "design"] if animated else ["motion"]
+                    self.assertEqual(len(layers), len(expected))
+                    for node, art in zip(layers, expected):
+                        uri = node.attrib["{http://www.w3.org/1999/xlink}href"]
+                        mime, encoded = uri.split(",", 1)
+                        self.assertEqual(mime, "data:image/jpeg;base64")
+                        data = b64decode(encoded, validate=True)
+                        self.assertTrue(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"))
+                        self.assertEqual(data, (visuals.ART / f"{art}.jpg").read_bytes())
+
+    def test_reproducible_assets_and_static_dimensions(self):
+        assets = dict(visuals.assets())
+        self.assertEqual(len(assets), 80)
+        for name, body in assets.items():
+            with self.subTest(name=name):
+                self.assertEqual((visuals.OUT / name).read_text(encoding="utf-8"), body)
+                if name.endswith("-static.svg"):
+                    moving = assets[name.replace("-static.svg", ".svg")]
+                    self.assertEqual(ET.fromstring(body).get("viewBox"), ET.fromstring(moving).get("viewBox"))
+                    self.assertNotIn("@keyframes", body)
+                    self.assertIn("prefers-reduced-motion", moving)
 
     def test_public_project_showcase(self):
         projects = {"hashmm": "HashMM-RAG-Agent", "applykit": "ApplyKit", "autumn": "autumn-jobs-crawler", "resume": "jianlitianxie"}
@@ -213,19 +257,19 @@ class ProfileTests(unittest.TestCase):
                 for root in (craft, footer):
                     self.assertEqual(root.attrib["width"], "1200")
                     self.assertTrue(all(float(el.attrib["font-size"]) >= 22 for el in root.iter(f"{ns}text")))
-                self.assertEqual(craft.attrib["height"], "324")
+                self.assertEqual(craft.attrib["height"], "246")
                 self.assertEqual(footer.attrib["height"], "164")
-                steps = [e for e in craft.iter(f"{ns}rect") if e.attrib.get("class") == "craft-step"]
+                steps = [e for e in craft.iter(f"{ns}circle") if e.attrib.get("class") == "craft-step"]
                 self.assertEqual(len(steps), 4)
-                self.assertEqual({e.attrib["y"] for e in steps}, {"88"})
-                self.assertEqual(float(steps[-1].attrib["x"])+float(steps[-1].attrib["width"]), 1164)
+                self.assertEqual({e.attrib["cy"] for e in steps}, {"106"})
+                self.assertEqual([int(e.attrib["cx"]) for e in steps], [165, 455, 745, 1035])
             contribution = ET.fromstring(snake_frame.render(snake, lang))
             # Check only the wrapper labels; the nested calendar is upstream data.
             labels = contribution.find(f"{ns}g").findall(f"{ns}text")
             self.assertEqual(len(labels), 2)
             self.assertTrue(all(float(el.attrib["font-size"]) >= 22 for el in labels))
 
-    def test_toolbox_names_and_chip_bounds(self):
+    def test_toolbox_names_and_label_spacing(self):
         ns = "{http://www.w3.org/2000/svg}"
         expected = {"Python", "TypeScript", "Go", "Kotlin", "Docker", "PostgreSQL", "Redis", "Git", "GitHub Actions"}
         for lang in ("zh", "en"):
@@ -233,9 +277,15 @@ class ProfileTests(unittest.TestCase):
                 root = ET.fromstring(visuals.toolbox(lang, True, mobile))
                 labels = {e.text for e in root.iter(f"{ns}text")}
                 self.assertTrue(expected.issubset(labels))
-                for chip in root.iter(f"{ns}rect"):
-                    if chip.attrib.get("class") == "tool-chip":
-                        self.assertLessEqual(float(chip.attrib["x"])+float(chip.attrib["width"]), float(root.attrib["width"])-25)
+                rows = {}
+                for el in root.iter(f"{ns}text"):
+                    x, y = int(el.attrib["x"]), int(el.attrib["y"])
+                    self.assertLess(y, int(root.attrib["height"]) - 20)
+                    self.assertGreaterEqual(x, 30)
+                    self.assertGreaterEqual(x - rows.get(y, -90), 80)
+                    self.assertLessEqual(x + len(el.text) * 15, int(root.attrib["width"]) - 25)
+                    rows[y] = x
+                self.assertEqual(len(rows), 5 if mobile else 2)
 
     def test_new_section_and_responsive_assets(self):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):

@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="ApplyKit · Application documents, ready to go">
-<title>ApplyKit · Application documents, ready to go</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1200" viewBox="0 0 1200 1200" role="img" aria-label="ApplyKit">
+<title>ApplyKit</title>
 <defs>
-  <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#F6FBFF"/><stop offset=".55" stop-color="#F3FAFB"/><stop offset="1" stop-color="#EBF8F0"/></linearGradient>
-  <linearGradient id="accent"><stop stop-color="#69AFDD"/><stop offset="1" stop-color="#68C4AC"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#A9D9EF" stop-opacity=".38"/><stop offset="1" stop-color="#A9D9EF" stop-opacity="0"/></radialGradient>
-  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#A3BCC8" opacity=".23"/></pattern>
-  <clipPath id="clip"><rect x="1" y="1" width="1198" height="258" rx="28"/></clipPath>
-  <style>text{font-family:'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif}.flow{stroke-dasharray:14 180}.flow-slow{stroke-dasharray:10 240}</style>
+
+<clipPath id="frame"><rect width="1200" height="1200" rx="240"/></clipPath>
+<style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}</style>
 </defs>
-<g clip-path="url(#clip)"><rect width="1200" height="260" fill="url(#paper)"/><g class="project-flow"><circle cx="1030" cy="117" r="206" fill="url(#glow)"/><path d="M815 105 C924 27 909 211 1032 148 S1120 65 1230 115" fill="none" stroke="#78B8D9" stroke-width="22" opacity=".09"/><path d="M815 105 C924 27 909 211 1032 148 S1120 65 1230 115" fill="none" stroke="#78B8D9" stroke-width="1.2" opacity=".5"/><path class="flow" d="M815 105 C924 27 909 211 1032 148 S1120 65 1230 115" fill="none" stroke="#78B8D9" stroke-width="3" stroke-linecap="round"/><path d="M827 167 C918 224 971 52 1095 102 S1190 202 1230 155" fill="none" stroke="#72BEAA" stroke-width="22" opacity=".09"/><path d="M827 167 C918 224 971 52 1095 102 S1190 202 1230 155" fill="none" stroke="#72BEAA" stroke-width="1.2" opacity=".5"/><path class="flow-slow" d="M827 167 C918 224 971 52 1095 102 S1190 202 1230 155" fill="none" stroke="#72BEAA" stroke-width="3" stroke-linecap="round"/><g class="float"><circle cx="1009" cy="119" r="35" fill="#FFFFFF" fill-opacity=".76" stroke="#D5E7E8"/><circle cx="1009" cy="119" r="19" fill="url(#paper)" stroke="#A7D2D2"/><circle cx="1009" cy="119" r="5" fill="#76B9B2"/></g><circle class="breathe" cx="856" cy="115" r="5" fill="#8BBFD4"/><circle cx="1151" cy="158" r="7" fill="#FFFFFF" stroke="#9ACBBF"/></g><text x="44" y="43" font-size="18" fill="#309F8B" font-weight="600" letter-spacing="1">DESKTOP TOOL</text><text x="44" y="105" font-size="42" fill="#243B53" font-weight="700" >ApplyKit</text><text x="44" y="154" font-size="25" fill="#526F7B" font-weight="400" >Application documents, ready to go</text><text x="44" y="215" font-size="21" fill="#397565" font-weight="500" >Windows · Local processing · PDF &amp; images</text></g>
-<rect x="1" y="1" width="1198" height="258" rx="28" fill="none" stroke="#DDEBEA"/>
+<g clip-path="url(#frame)"><rect width="1200" height="1200" fill="#FFE8D6"/><g transform="scale(18.75)"><path class="icon" fill="none" stroke="#AD4827" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M17 9v38h38 M9 17h38v38 M25 37l6-7 5 6 4-5 M26 25h.2"/></g></g>
 </svg>

@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="354" viewBox="0 0 720 354" role="img" aria-label="GitHub 动态">
-<title>GitHub 动态</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="330" viewBox="0 0 720 330" role="img" aria-label="GitHub动态">
+<title>GitHub动态</title>
 <defs>
-  <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#F6FBFF"/><stop offset=".55" stop-color="#F3FAFB"/><stop offset="1" stop-color="#EBF8F0"/></linearGradient>
-  <linearGradient id="accent"><stop stop-color="#69AFDD"/><stop offset="1" stop-color="#68C4AC"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#A9D9EF" stop-opacity=".38"/><stop offset="1" stop-color="#A9D9EF" stop-opacity="0"/></radialGradient>
-  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#A3BCC8" opacity=".23"/></pattern>
-  <clipPath id="clip"><rect x="1" y="1" width="718" height="352" rx="28"/></clipPath>
-  <style>text{font-family:'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif}.flow{stroke-dasharray:14 180}.flow-slow{stroke-dasharray:10 240}</style>
+
+<clipPath id="frame"><rect width="720" height="330" rx="22"/></clipPath>
+<style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}</style>
 </defs>
-<g clip-path="url(#clip)"><rect width="720" height="354" fill="url(#paper)"/><text x="36" y="42" font-size="26" fill="#607D8B" font-weight="600" >持续积累 / GitHub 足迹</text><text x="36" y="111" font-size="52" fill="#438BC5" font-weight="650" >6</text><text x="36" y="149" font-size="26" fill="#607D8B" font-weight="400" >公开原创仓库</text><text x="386" y="111" font-size="52" fill="#309F8B" font-weight="650" >52</text><text x="386" y="149" font-size="26" fill="#607D8B" font-weight="400" >获得星标</text><text x="36" y="235" font-size="52" fill="#438BC5" font-weight="650" >2,396</text><text x="36" y="273" font-size="26" fill="#607D8B" font-weight="400" >近一年贡献</text><text x="386" y="235" font-size="52" fill="#309F8B" font-weight="650" >4</text><text x="386" y="273" font-size="26" fill="#607D8B" font-weight="400" >关注者</text><text x="36" y="328" font-size="24" fill="#607D8B" font-weight="400" >更新于 2026-12-27 13:52 UTC+8</text></g>
-<rect x="1" y="1" width="718" height="352" rx="28" fill="none" stroke="#DDEBEA"/>
+<g clip-path="url(#frame)"><rect width="720" height="330" fill="#F0F7FC"/><text x="36" y="70" font-size="55" fill="#075D9A" font-weight="700" >6</text><text x="36" y="112" font-size="31" fill="#38526A" font-weight="400" >公开原创仓库</text><text x="386" y="70" font-size="55" fill="#006973" font-weight="700" >52</text><text x="386" y="112" font-size="31" fill="#38526A" font-weight="400" >获得星标</text><text x="36" y="194" font-size="55" fill="#075D9A" font-weight="700" >2,396</text><text x="36" y="236" font-size="31" fill="#38526A" font-weight="400" >近一年贡献</text><text x="386" y="194" font-size="55" fill="#006973" font-weight="700" >4</text><text x="386" y="236" font-size="31" fill="#38526A" font-weight="400" >关注者</text><text x="36" y="300" font-size="27" fill="#38526A" font-weight="400" >更新于 2026-12-27 13:52 UTC+8</text></g>
 </svg>

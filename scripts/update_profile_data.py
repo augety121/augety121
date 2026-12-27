@@ -7,7 +7,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from build_profile_assets import OUT, INK, MUTED, BLUE, MINT, svg, text
+from build_profile_assets import OUT, INK, MUTED, BLUE, TEAL, svg, text
 
 QUERY = """query Profile($login: String!, $after: String) {
   user(login: $login) {
@@ -62,20 +62,20 @@ def fetch_profile(token, username):
 
 def render_stats(profile, lang, mobile=False):
     zh = lang == "zh"
-    body = text(36, 42 if mobile else 38, "持续积累 / GitHub 足迹" if zh else "SMALL STEPS / GITHUB ACTIVITY", 26 if mobile else 18, MUTED, 600)
-    labels = ["公开原创仓库", "获得星标", "近一年贡献", "关注者"] if zh else ["Public non-fork repos", "Stars received", "Contributions / year", "Followers"]
+    body = ""
+    labels = ["公开原创仓库", "获得星标", "近一年贡献", "关注者"] if zh else ["Public non-fork repos", "Stars received", "Yearly contributions", "Followers"]
     for i, (key, label) in enumerate(zip(("repositories", "stars", "contributions", "followers"), labels)):
         x = 36 + (i % 2) * 350 if mobile else 36 + i * 292
         y = (i // 2) * 124 if mobile else 0
         value = profile.get(key)
-        body += text(x, (111 if mobile else 98)+y, f"{value:,}" if isinstance(value, int) else "—", 52 if mobile else 40, BLUE if i % 2 == 0 else MINT, 650)
-        body += text(x, (149 if mobile else 129)+y, label, 26 if mobile else 19, MUTED)
+        body += text(x, (70 if mobile else 72)+y, f"{value:,}" if isinstance(value, int) else "—", 55 if mobile else 50, BLUE if i % 2 == 0 else TEAL, 700)
+        body += text(x, (112 if mobile else 111)+y, label, 31 if mobile else 24, MUTED)
         if i and not mobile:
-            body += f'<path d="M{x-24} 62 V132" stroke="#DAE8E8"/>'
+            body += f'<path d="M{x-26} 31V114" stroke="#BED7E7" stroke-width="2"/>'
     updated = profile.get("updated")
-    caption = ("更新于 " if zh else "Updated ") + updated if updated else ("等待首次 Actions 更新 · 不展示模拟数据" if zh else "Awaiting the first Actions update · No simulated data")
-    body += text(36, 328 if mobile else 170, caption, 24 if mobile else 15, MUTED)
-    return svg(body, 354 if mobile else 192, "GitHub 动态" if zh else "GitHub activity", False, 720 if mobile else 1200)
+    caption = ("更新于 " if zh else "Updated ") + updated if updated else ("等待首次更新" if zh else "Awaiting first update")
+    body += text(36, 300 if mobile else 161, caption, 27 if mobile else 22, MUTED)
+    return svg(body, 330 if mobile else 185, "GitHub动态" if zh else "GitHub activity", False, 720 if mobile else 1200)
 
 
 def render_calendar(profile):
