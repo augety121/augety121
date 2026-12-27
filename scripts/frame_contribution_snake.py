@@ -41,14 +41,14 @@ def render(source, lang, mobile=False):
     inner_height = round(inner_width*viewbox[3]/viewbox[2])
     if inner_height > width:
         raise ValueError("Unexpected contribution graph aspect ratio")
-    root.attrib.update(x="28", y="102", width=str(inner_width), height=str(inner_height))
+    root.attrib.update(x="28", y="60", width=str(inner_width), height=str(inner_height))
     root.attrib["aria-hidden"] = "true"
-    title = "贡献轨迹" if lang == "zh" else "Contribution trail"
-    subtitle = "每一次投入，都留下可见的痕迹。" if lang == "zh" else "Small steps. A visible trail."
-    body = text(36, 44, title, 32 if mobile else 30, INK, 600)
-    body += text(36, 82, subtitle, 26 if mobile else 22, MUTED)
+    title = "贡献日历" if lang == "zh" else "Contribution calendar"
+    subtitle = "过去一年" if lang == "zh" else "Past year"
+    body = text(36, 49, title, 33 if mobile else 30, INK, 650)
+    body += text(width-36, 49, subtitle, 30 if mobile else 24, MUTED, 500, 'text-anchor="end"')
     body += ET.tostring(root, encoding="unicode")
-    return svg(body, inner_height+128, title, False, width)
+    return svg(body, inner_height+76, title, False, width, background="#EAF7F3")
 
 
 def render_static(calendar_source, layout_source, lang, mobile=False):
