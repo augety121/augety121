@@ -47,45 +47,70 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(len(parser.project_anchors), 5)
             self.assertTrue(all(depth == 0 for _, depth in parser.project_anchors))
             before_projects = source.split('<a id="work">')[0]
-            self.assertEqual(before_projects.count("<picture>"), 1)
+            self.assertEqual(before_projects.count("<picture>"), 2)
             self.assertEqual(source.count("<details>"), 2)
-            self.assertLess(source.index('id="project-resume"'), source.index("<details>"))
-            self.assertLess(source.rindex("</details>"), source.index('id="activity"'))
+            self.assertLess(source.index('id="project-resume"'), source.index('id="activity"'))
+            self.assertLess(source.index('id="activity"'), source.index("<details>"))
+            visible = source.split("<details>", 1)[0]
+            self.assertEqual(visible.count("<picture>"), 10)
+            self.assertNotIn('align="left"', visible)
+            self.assertNotIn('href="#', visible)
 
-    def test_feature_anchors_precede_the_cover_paragraph(self):
-        # Inline anchors alongside a tall image land on its bottom baseline in GitHub.
+    def test_anchors_and_language_actions(self):
+        # All project links go directly to their repository. Keep the old fragment IDs too.
         for filename in ("README.md", "README.en.md"):
             source = (ROOT / filename).read_text(encoding="utf-8")
-            for key in ("twin", "hashmm"):
+            for key in visuals.PROJECTS:
                 after = source.split(f'<a id="project-{key}"></a>', 1)[1]
-                self.assertRegex(after, r'^\s*\n\n<p>\s*<a href="https://github.com/[^"]+">\s*<picture>')
+                self.assertRegex(after, r'^<a href="https://github.com/augety121/[^"]+"><picture>')
+                row = after.split("</picture>", 1)[0]
+                self.assertIn('width="100%" align="top"', row)
+                self.assertIn('alt="', row)
             start_link = "/blob/main/README.en.md#quick-start" if filename == "README.en.md" else "#快速开始"
             self.assertEqual(source.count("MCP-State-Twin" + start_link), 2)
+            for anchor in ("work", "tools", "activity", "top", "about", "craft", "stack"):
+                self.assertEqual(source.count(f'id="{anchor}"'), 1)
 
     def test_project_visual_hierarchy_and_mobile_type(self):
         ns = "{http://www.w3.org/2000/svg}"
         for lang in ("zh", "en"):
-            name = "README.md" if lang == "zh" else "README.en.md"
-            readme = (ROOT / name).read_text(encoding="utf-8")
             for mobile in (False, True):
-                for key, (title, _, _) in visuals.FEATURES.items():
-                    root = ET.fromstring(visuals.feature(key, lang, True, mobile))
-                    self.assertEqual(root.attrib["height"], "320" if mobile else "260")
-                    self.assertIsNotNone(root.find(f'.//{ns}path[@aria-label="{title}"]'))
-                    self.assertEqual(len(root.findall(f".//{ns}image")), 1)
-                    labels = root.findall(f".//{ns}text")
-                    self.assertEqual(len(labels), 3 if mobile else 2)
-                    for label in labels:
-                        self.assertGreaterEqual(int(label.attrib["font-size"]), 26 if mobile else 24)
-                        self.assertLess(int(label.attrib["y"]), int(root.attrib["height"]))
-                for key in ("autumn", "applykit", "resume"):
-                    icon = ET.fromstring(visuals.project_card(key, lang, True, mobile))
-                    self.assertEqual(icon.attrib["width"], icon.attrib["height"])
-                    self.assertIsNotNone(icon.find(f'.//{ns}path[@class="icon"]'))
-                    block = readme.split(f'id="project-{key}"', 1)[1].split("</p>", 1)[0]
-                    self.assertIn('width="48" height="48"', block)
-                    self.assertIn("<strong><a ", block)
-                    self.assertTrue(block.split("<br/>", 1)[1].strip())
+                title_origins, description_origins, marks = set(), set(), set()
+                for key, pair in visuals.PROJECTS.items():
+                    root = ET.fromstring(visuals.project_card(key, lang, True, mobile))
+                    self.assertEqual(root.attrib["height"], "183" if mobile else "180")
+                    self.assertEqual(len(root.findall(f".//{ns}image")), 0)
+                    title, description, status = pair[lang == "en"]
+                    if mobile:
+                        description = visuals.SHORT[key][lang == "en"]
+                    labels = {e.get("aria-label"): e for e in root.iter(f"{ns}g") if e.get("aria-label")}
+                    self.assertIn(title, labels)
+                    self.assertIn(description, labels)
+                    if status and not mobile:
+                        self.assertIn(status, labels)
+                    title_origins.add(labels[title].get("transform"))
+                    description_origins.add(labels[description].get("transform"))
+                    if mobile:
+                        self.assertIn("scale(0.042)", labels[title].get("transform"))
+                        self.assertIn("scale(0.032)", labels[description].get("transform"))
+                    self.assertIsNotNone(root.find(f'.//{ns}path[@class="arrow"]'))
+                    marks.add(ET.tostring(root.find(f'.//{ns}g[@class="object"]')))
+                self.assertEqual(len(marks), 5)
+                self.assertEqual(len(title_origins), 1)
+                self.assertEqual(len(description_origins), 1)
+
+    def test_portable_type_and_colour_schemes(self):
+        ns = "{http://www.w3.org/2000/svg}"
+        for lang in ("en", "zh"):
+            for mobile in (False, True):
+                source = visuals.intro(lang, mobile)
+                self.assertIn("prefers-color-scheme:dark", source)
+                self.assertIn("中文" if lang == "en" else "English", source)
+                root = ET.fromstring(source)
+                self.assertIsNotNone(root.find(f'.//{ns}g[@aria-label="augety121"]'))
+                self.assertEqual(root.get("width"), "720" if mobile else "1200")
+                with self.assertRaisesRegex(ValueError, "slot"):
+                    visuals.label("augety121", 0, 0, 80, bold=True, max_width=14)
 
     def test_hero_uses_selected_local_art(self):
         ns = "{http://www.w3.org/2000/svg}"
@@ -93,9 +118,9 @@ class ProfileTests(unittest.TestCase):
             for lang in ("en", "zh"):
                 for animated in (False, True):
                     root = ET.fromstring(visuals.hero(lang, animated, mobile))
-                    self.assertIsNotNone(root.find(f'.//{ns}path[@aria-label="augety121"]'))
+                    self.assertEqual(root.findall(f".//{ns}text"), [])
                     layers = root.findall(f".//{ns}image")
-                    expected = ["motion", "design"] if animated else ["motion"]
+                    expected = ["design", "motion"] if animated else ["design"]
                     self.assertEqual(len(layers), len(expected))
                     for node, art in zip(layers, expected):
                         uri = node.attrib["{http://www.w3.org/1999/xlink}href"]
@@ -107,7 +132,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_reproducible_assets_and_static_dimensions(self):
         assets = dict(visuals.assets())
-        self.assertEqual(len(assets), 80)
+        self.assertEqual(len(assets), 84)
         for name, body in assets.items():
             with self.subTest(name=name):
                 self.assertEqual((visuals.OUT / name).read_text(encoding="utf-8"), body)
@@ -118,8 +143,8 @@ class ProfileTests(unittest.TestCase):
                     self.assertIn("prefers-reduced-motion", moving)
 
     def test_public_project_showcase(self):
-        projects = {"hashmm": "HashMM-RAG-Agent", "applykit": "ApplyKit", "autumn": "autumn-jobs-crawler", "resume": "jianlitianxie"}
-        self.assertEqual(set(projects), set(visuals.PROJECT_CARDS))
+        projects = {"twin": "MCP-State-Twin", "hashmm": "HashMM-RAG-Agent", "applykit": "ApplyKit", "autumn": "autumn-jobs-crawler", "resume": "jianlitianxie"}
+        self.assertEqual(set(projects), set(visuals.PROJECTS))
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             readme = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn("https://github.com/augety121/MCP-State-Twin", readme)
@@ -129,7 +154,8 @@ class ProfileTests(unittest.TestCase):
                     for animated in (False, True):
                         variant = "-mobile" if mobile else ""
                         suffix = "" if animated else "-static"
-                        asset = f"project-{key}{variant}-{lang}{suffix}.svg"
+                        base = "project" if key == "twin" else "project-" + key
+                        asset = f"{base}{variant}-{lang}{suffix}.svg"
                         self.assertIn(asset, readme)
                         rendered = visuals.project_card(key, lang, animated, mobile)
                         self.assertEqual((ROOT / "assets/profile" / asset).read_text(encoding="utf-8"), rendered)
@@ -142,7 +168,7 @@ class ProfileTests(unittest.TestCase):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             source = (ROOT / filename).read_text(encoding="utf-8")
             for key in ("hashmm", "twin", "resume", "applykit", "autumn"):
-                self.assertIn(f'href="#project-{key}"', source)
+                self.assertEqual(source.count(f'id="project-{key}"></a><a href="https://github.com/'), 1)
                 self.assertEqual(source.count(f'id="project-{key}"'), 1)
             self.assertIn("不自动提交申请" if lang == "zh" else "never submits applications automatically", source)
             for mobile in (False, True):
@@ -201,7 +227,7 @@ class ProfileTests(unittest.TestCase):
             source = (ROOT / filename).read_text(encoding="utf-8")
             for asset in (f"focus-{lang}.svg", f"focus-mobile-{lang}.svg", f"contribution-{lang}.svg", f"contribution-mobile-{lang}.svg"):
                 self.assertIn(asset, source)
-            self.assertIn('href="#top"', source)
+            self.assertIn('id="top"', source)
 
     def test_static_contribution_keeps_real_cells_and_frame(self):
         source = (ROOT / "assets/profile/contribution-snake.svg").read_text(encoding="utf-8")
@@ -229,7 +255,11 @@ class ProfileTests(unittest.TestCase):
             for source in samples:
                 root = ET.fromstring(source)
                 self.assertEqual(root.attrib["width"], "720")
-                self.assertTrue(all(float(el.attrib["font-size"]) >= 24 for el in root.iter(f"{ns}text")))
+                labels = [e for e in root.iter(f"{ns}g") if e.get("aria-label")]
+                sizes = [float(e.get("font-size")) for e in root.iter(f"{ns}text")]
+                sizes += [float(re.search(r"scale\(([0-9.]+)\)", e.get("transform"))[1])*1000 for e in labels]
+                self.assertTrue(sizes)
+                self.assertGreaterEqual(min(sizes), 24)
 
     def test_responsive_motion_source_order(self):
         class Pictures(HTMLParser):
@@ -248,7 +278,11 @@ class ProfileTests(unittest.TestCase):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             parser = Pictures()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            self.assertEqual(len(parser.items), 13)
             for sources in parser.items:
+                self.assertIn(len(sources), (1, 3))
+                if len(sources) == 1:
+                    self.assertIn("-mobile-", sources[0]["srcset"])
                 if len(sources) == 3:
                     self.assertIn("max-width: 600px", sources[0]["media"])
                     self.assertIn("prefers-reduced-motion: reduce", sources[0]["media"])
@@ -268,16 +302,15 @@ class ProfileTests(unittest.TestCase):
                     self.assertEqual(root.attrib["width"], "1200")
                     self.assertTrue(all(float(el.attrib["font-size"]) >= 22 for el in root.iter(f"{ns}text")))
                 self.assertEqual(craft.attrib["height"], "246")
-                self.assertEqual(footer.attrib["height"], "164")
+                self.assertEqual(footer.attrib["height"], "106")
+                self.assertIn("scale(0.027)", ET.tostring(footer, encoding="unicode"))
                 steps = [e for e in craft.iter(f"{ns}circle") if e.attrib.get("class") == "craft-step"]
                 self.assertEqual(len(steps), 4)
                 self.assertEqual({e.attrib["cy"] for e in steps}, {"106"})
                 self.assertEqual([int(e.attrib["cx"]) for e in steps], [165, 455, 745, 1035])
             contribution = ET.fromstring(snake_frame.render(snake, lang))
-            # Check only the wrapper labels; the nested calendar is upstream data.
-            labels = contribution.find(f"{ns}g").findall(f"{ns}text")
-            self.assertEqual(len(labels), 2)
-            self.assertTrue(all(float(el.attrib["font-size"]) >= 22 for el in labels))
+            self.assertEqual(contribution.find(f".//{ns}svg").get("width"), "1200")
+            self.assertTrue(contribution.find(f"{ns}title").text)
 
     def test_toolbox_names_and_label_spacing(self):
         ns = "{http://www.w3.org/2000/svg}"
@@ -300,7 +333,7 @@ class ProfileTests(unittest.TestCase):
     def test_new_section_and_responsive_assets(self):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             source = (ROOT / filename).read_text(encoding="utf-8")
-            self.assertIn('href="#craft"', source)
+            self.assertNotIn("craft-", source.split("<details>", 1)[0])
             self.assertIn('id="craft"', source)
             for suffix in (f"craft-{lang}.svg", f"craft-{lang}-static.svg", f"craft-mobile-{lang}.svg", f"craft-mobile-{lang}-static.svg"):
                 self.assertIn(suffix, source)

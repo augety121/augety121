@@ -1,25 +1,45 @@
 #!/usr/bin/env python3
-"""Build bilingual responsive artwork from the checked-in JPEGs and outlined lettering."""
+"""Build the bilingual GitHub profile from local artwork and portable type outlines."""
 from base64 import b64encode
 from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
 
+from project_marks import mark
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "profile"
 ART = OUT / "art"
-INK, MUTED, BLUE, TEAL = "#102E47", "#38526A", "#075D9A", "#006973"
+INK, MUTED, BLUE, TEAL = "#132433", "#526376", "#1069B5", "#097F7C"
+PALETTE = {
+    INK: ("ink", "#F0F6FC"),
+    MUTED: ("muted", "#B6C5D3"),
+    BLUE: ("link", "#79C3FF"),
+    TEAL: ("teal", "#67DCC5"),
+    "#E4EAF0": ("rule", "#2E3B47"),
+    "#FFFFFF": ("paper", "#0D1117"),
+}
+DARK = (
+    "@media(prefers-color-scheme:dark){"
+    + "".join("." + cls + "{fill:" + dark + "}" for cls, dark in PALETTE.values())
+    + ".arrow{stroke:#A7B6C7}}"
+)
+
+
+def fill(color):
+    style = f' class="{PALETTE[color][0]}"' if color in PALETTE else ""
+    return f'fill="{color}"{style}'
 
 
 def text(x, y, value, size=24, color=INK, weight=400, extra=""):
     return (
-        f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
+        f'<text x="{x}" y="{y}" font-size="{size}" {fill(color)} '
         f'font-weight="{weight}" {extra}>{escape(str(value))}</text>'
     )
 
 
-def svg(body, height, title, animated=False, width=1200, *, defs="", css="", background="#F0F7FC", radius=22):
+def svg(body, height, title, animated=False, width=1200, *, defs="", css="", background="#FFFFFF", radius=0):
     motion = css + "\n@media (prefers-reduced-motion:reduce){*{animation:none!important}}" if animated else ""
     title = escape(title, quote=True)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{title}">
@@ -27,9 +47,9 @@ def svg(body, height, title, animated=False, width=1200, *, defs="", css="", bac
 <defs>
 {defs}
 <clipPath id="frame"><rect width="{width}" height="{height}" rx="{radius}"/></clipPath>
-<style>text{{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}}{motion}</style>
+<style>text{{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}}{DARK}{motion}</style>
 </defs>
-<g clip-path="url(#frame)"><rect width="{width}" height="{height}" fill="{background}"/>{body}</g>
+<g clip-path="url(#frame)"><rect width="{width}" height="{height}" {fill(background)}/>{body}</g>
 </svg>\n"""
 
 
@@ -38,134 +58,177 @@ def jpeg(name):
     return b64encode((ART / f"{name}.jpg").read_bytes()).decode("ascii")
 
 
-def painting(name, x, y, w, h, cls=""):
+def painting(name, w, h, cls=""):
     return (
-        f'<image x="{x}" y="{y}" width="{w}" height="{h}" class="{cls}" '
+        f'<image width="{w}" height="{h}" class="{cls}" '
         f'preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,{jpeg(name)}"/>'
     )
 
 
 @lru_cache
-def lettering():
+def outlines():
     return json.loads((ART / "lettering.json").read_text(encoding="utf-8"))
 
 
-def display(label, x, baseline, size, color=INK, center=False):
-    """Fixed outlines for the three short titles, independent of installed fonts."""
-    face = lettering()[label]
-    if center:
-        x -= face["width"] * size / 2000
+def glyph(role, char):
+    return outlines()[role][char]
+
+
+def label(value, x, y, size, *, color=INK, bold=False, spacing=0, align="left", max_width=None):
+    """Place local glyphs on a shared baseline and retain the actual text for readers."""
+    role = "bold" if bold else "regular"
+    offset, items = 0, []
+    for char in value:
+        advance, path = glyph(role, char)
+        if path:
+            items.append(f'<path transform="translate({offset})" d="{path}"/>')
+        offset += advance + spacing
+    length = (offset - spacing) * size / 1000
+    if max_width is not None and length > max_width:
+        raise ValueError(f"{value!r} takes {length:.1f} units in a {max_width}-unit slot")
+    if align == "right":
+        x -= length
+    elif align == "center":
+        x -= length / 2
     return (
-        f'<path aria-label="{escape(label)}" transform="translate({x:g} {baseline}) scale({size/1000:g})" '
-        f'fill="{color}" d="{face["path"]}"/>'
+        f'<g role="img" aria-label="{escape(value)}" {fill(color)} '
+        f'transform="translate({x:g} {y}) scale({size/1000:g})">{"".join(items)}</g>'
     )
 
 
+def arrow(x, y, size):
+    return (
+        f'<path class="arrow" transform="translate({x} {y}) scale({size/24:g})" '
+        'd="M3 21L21 3M4 3H21V20" stroke="#63809A" fill="none" stroke-linecap="round" '
+        'stroke-linejoin="round" stroke-width="2"/>'
+    )
+
+
+def rule(width, y):
+    return f'<rect x="20" width="{width-40}" y="{y}" height="1.6" {fill("#E4EAF0")}/>'
+
+
 def hero(lang, animated, mobile=False):
-    w, h = (720, 490) if mobile else (1200, 510)
-    title = "augety121 · " + ("Agent开发者" if lang == "zh" else "Agent developer")
-    body = painting("motion", 0, 0, w, h)
+    zh = lang == "zh"
+    w, h = (720, 415) if mobile else (1200, 510)
+    title = "augety121 · " + ("Agent开发者" if zh else "Agent developer")
+    body = painting("design", w, h)
     if animated:
-        body += painting("design", 0, 0, w, h, "alternate")
-    defs = """<linearGradient id="shade" x2="0" y2="1">
-<stop stop-color="#03345B" stop-opacity=".47"/>
-<stop offset=".22" stop-color="#03345B" stop-opacity=".42"/>
-<stop offset=".42" stop-color="#034579" stop-opacity="0"/>
-</linearGradient>"""
-    body += f'<rect width="{w}" height="{h}" fill="url(#shade)"/>'
-    body += display("augety121", w / 2, 110 if mobile else 111, 114 if mobile else 106, "#FFFCF5", True)
-    css = """
-.alternate{opacity:0;animation:exposure 18s ease-in-out infinite}
-@keyframes exposure{0%,25%,100%{opacity:0}46%,78%{opacity:1}}"""
-    return svg(body, h, title, animated, w, defs=defs, css=css, background="#157FBC", radius=25)
+        body += painting("motion", w, h, "alternate")
+    css = """.alternate{opacity:0;animation:exposure 20s ease-in-out infinite}
+@keyframes exposure{0%,31%,100%{opacity:0}49%,81%{opacity:1}}"""
+    return svg(body, h, title, animated, w, css=css, background="#80C5F2", radius=24)
 
 
 def hero_mobile(lang, animated):
     return hero(lang, animated, True)
 
 
-FEATURES = {
+def intro(lang, mobile=False):
+    zh = lang == "zh"
+    w, h = (720, 240) if mobile else (1200, 214)
+    x = 20
+    size = 76 if mobile else 82
+    title = "augety121"
+    body = label(title, x, 94 if mobile else 105, size, bold=True, spacing=-49)
+    # A small pressed sun shares its colour with the brushwork in the cover.
+    offset = sum(glyph("bold", c)[0] - 49 for c in title) + 49
+    cx = x + offset * size / 1000 + (20 if mobile else 19)
+    body += f'<circle cx="{cx:.2f}" cy="{79 if mobile else 90}" r="11" fill="#FF7747"/>'
+    switch = "English" if zh else "中文"
+    body += label(
+        switch, w - 72, 84 if mobile else 94, 33 if mobile else 26, color=BLUE, bold=True, align="right"
+    )
+    body += arrow(w - 55, 58 if mobile else 72, 30 if mobile else 25)
+    if mobile:
+        lines = (
+            ("我做AI Agent，也写一些", "让求职更轻松的小工具。")
+            if zh
+            else ("I build AI agents and small tools", "for job applications.")
+        )
+        for n, line in enumerate(lines):
+            body += label(line, x, 164 + 47 * n, 35 if zh else 34, color=MUTED, max_width=w - 40)
+    else:
+        line = (
+            "我做AI Agent，也写一些让求职更轻松的小工具。"
+            if zh
+            else "I build AI agents and small tools for job applications."
+        )
+        body += label(line, x, 171, 31, color=MUTED, max_width=w - 40)
+    return svg(body, h, "augety121 · " + switch, False, w)
+
+
+# Each project has a dedicated hit target, with the same spacing in both languages.
+PROJECTS = {
     "twin": (
-        "MCP State Twin",
-        ("从同一份快照出发，", "对比两次运行的结果。", "Go  ·  MCP  ·  开发预览"),
-        ("Start from one snapshot.", "Compare the final states.", "Go  ·  MCP  ·  Dev preview"),
+        ("MCP State Twin", "从同一份快照出发，比较Agent改了哪些数据。", "开发预览"),
+        ("MCP State Twin", "Compare what agents change from the same snapshot.", "Preview"),
     ),
     "hashmm": (
-        "HashMM-RAG-Agent",
-        ("查本地资料，核对出处，", "还能继续上次的任务。", "Python  ·  RAG  ·  历史版本"),
-        ("Search files, cite sources", "and resume past tasks.", "Python  ·  RAG  ·  Archive"),
+        ("HashMM-RAG-Agent", "检索本地资料，核对回答的出处，继续上次的任务。", "历史版本"),
+        ("HashMM-RAG-Agent", "Search local files, check sources and resume tasks.", "Archive"),
+    ),
+    "autumn": (
+        ("秋招公告聚合", "把企业校招公告整理成Excel，保留原文链接。", ""),
+        ("Autumn Jobs Crawler", "Collect campus job posts and source links in Excel.", ""),
+    ),
+    "applykit": (
+        ("ApplyKit", "在Windows上裁图、转换PDF，按上传限制压缩文件。", ""),
+        ("ApplyKit", "Crop photos, convert PDFs and shrink files on Windows.", ""),
+    ),
+    "resume": (
+        ("简历填写助手", "核对本地简历，按需填写网申表单，提交由你决定。", ""),
+        ("Resume Fill Assistant", "Review saved details and fill forms without submitting.", ""),
     ),
 }
 
-
-def feature(key, lang, animated, mobile):
-    title, zh, en = FEATURES[key]
-    line1, line2, status = zh if lang == "zh" else en
-    twin = key == "twin"
-    color = BLUE if twin else "#904023"
-    background = "#E9F5FC" if twin else "#FFF1E4"
-    w, h = (720, 320) if mobile else (1200, 260)
-    x = 33 if mobile else 44
-    # Reuse two close-ups. Keep the mountain and the brushstroke clear of the text.
-    left, right = (375, 533) if mobile else (600, 790)
-    if twin:
-        crop = (295, -139, 960, 480) if mobile else (528, -176, 1370, 584)
-    else:
-        crop = (259, -58, 827, 395) if mobile else (560, -89, 934, 398)
-    defs = f"""<linearGradient id="veil" gradientUnits="userSpaceOnUse" x1="{left}" x2="{right}">
-<stop stop-color="{background}"/><stop offset="1" stop-color="{background}" stop-opacity="0"/>
-</linearGradient>"""
-    body = painting("motion" if twin else "design", *crop, "art")
-    body += f'<rect width="{w}" height="{h}" fill="url(#veil)"/>'
-    size = (60 if twin else 48) if mobile else (76 if twin else 70)
-    body += display(title, x, 78 if mobile else 92, size)
-    if mobile:
-        body += text(x, 146, line1, 32 if lang == "zh" else 29)
-        body += text(x, 192, line2, 32 if lang == "zh" else 29)
-    else:
-        body += text(x, 148, line1 + ("" if lang == "zh" else " ") + line2, 27 if lang == "zh" else 25)
-    body += text(x, 267 if mobile else 211, status, 28 if mobile else 24, color, 600)
-    css = """
-.art{animation:focus 13s ease-in-out infinite alternate;transform-origin:79% 50%}
-@keyframes focus{to{transform:scale(1.045)}}"""
-    return svg(body, h, title + " · " + status, animated, w, defs=defs, css=css, background=background)
-
-
-def project(lang, animated, mobile=False):
-    return feature("twin", lang, animated, mobile)
-
-
-def project_mobile(lang, animated):
-    return project(lang, animated, True)
-
-
-PROJECT_CARDS = {
-    "hashmm": ("HashMM-RAG-Agent", "HashMM-RAG-Agent"),
-    "resume": ("简历填写助手", "Resume Fill Assistant"),
-    "applykit": ("ApplyKit", "ApplyKit"),
-    "autumn": ("秋招公告聚合", "Autumn Jobs Crawler"),
+SHORT = {
+    "twin": ("对比Agent执行前后的数据", "Compare agent runs"),
+    "hashmm": ("查本地资料，核对回答出处", "Search files and verify sources"),
+    "autumn": ("收集校招公告，导出Excel", "Export job postings to Excel"),
+    "applykit": ("裁图、转换PDF和压缩文件", "Crop, convert and compress"),
+    "resume": ("按需填写，保留手动提交", "Fill forms with manual review"),
 }
 
 
 def project_card(key, lang, animated, mobile=False):
-    if key == "hashmm":
-        return feature(key, lang, animated, mobile)
-    title = PROJECT_CARDS[key][lang == "en"]
-    # Compact, wordless cover art beside selectable descriptions and links.
-    glyphs = {
-        "autumn": "M14 11h36v42H14z M22 7v9 M42 7v9 M14 23h36 M22 32h5 M36 32h5 M22 41h5",
-        "applykit": "M17 9v38h38 M9 17h38v38 M25 37l6-7 5 6 4-5 M26 25h.2",
-        "resume": "M39 45v9H11V10h28v9 M19 21h10 M19 30h6 M28 44l2-9 19-19 7 7-19 19z M44 21l7 7",
-    }
-    size = 720 if mobile else 1200
-    fill = {"autumn": "#E2F1FD", "applykit": "#FFE8D6", "resume": "#E4F5F5"}[key]
-    color = {"autumn": "#116498", "applykit": "#AD4827", "resume": "#116874"}[key]
-    body = (
-        f'<g transform="scale({size/64})"><path class="icon" fill="none" stroke="{color}" stroke-width="3.8" '
-        f'stroke-linecap="round" stroke-linejoin="round" d="{glyphs[key]}"/></g>'
+    en = lang == "en"
+    name, description, status = PROJECTS[key][en]
+    w, h = (720, 183) if mobile else (1200, 180)
+    x = 155 if mobile else 194
+    size = 110 if mobile else 126
+    defs, graphic = mark(key, 24 if mobile else 30, 36 if mobile else 27, size)
+    body = rule(w, 0)
+    body += f'<g class="object">{graphic}</g>'
+    body += label(
+        name,
+        x,
+        77 if mobile else 74,
+        42 if mobile else 44,
+        bold=True,
+        spacing=-20,
+        max_width=495 if mobile else 720,
     )
-    css = ".icon{animation:ink 8s ease-in-out infinite}@keyframes ink{50%{stroke:#092844}}"
-    return svg(body, size, title, animated, size, background=fill, radius=size // 5, css=css)
+    short = SHORT[key][en] if mobile else description
+    body += label(
+        short, x, 135 if mobile else 131, 32 if mobile else 28, color=MUTED, max_width=520 if mobile else 960
+    )
+    if status and not mobile:
+        body += label(status, w - 106, 70, 23, color=MUTED, align="right")
+    body += arrow(w - 66, 74 if mobile else 72, 36)
+    css = """.object{animation:drift 8s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-5px)}}"""
+    return svg(
+        body, h, " · ".join(v for v in (name, description, status) if v), animated, w, defs=defs, css=css
+    )
+
+
+def project(lang, animated, mobile=False):
+    return project_card("twin", lang, animated, mobile)
+
+
+def project_mobile(lang, animated):
+    return project(lang, animated, True)
 
 
 TRACE = """
@@ -255,7 +318,7 @@ def craft(lang, animated, mobile=False):
             f'<path class="craft-arrow" d="{arrow}" stroke="{color}" stroke-width="5" '
             'stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
         )
-    return svg(body, h, title, animated, w, css=TRACE, background="#EAF6FC")
+    return svg(body, h, title, animated, w, css=TRACE, background="#FFFFFF")
 
 
 def craft_mobile(lang, animated):
@@ -308,15 +371,13 @@ def toolbox_mobile(lang, animated):
 
 
 def footer(lang, animated, mobile=False):
-    w, h = (720, 195) if mobile else (1200, 164)
-    label = "欢迎交流" if lang == "zh" else "Let’s talk"
-    body = painting("design", -18, -19, w + 36, h + 38, "brush")
-    body += f'<rect width="{w}" height="{h}" fill="#FFFFFC" opacity=".30"/>'
-    body += text(
-        w / 2, h // 2 + 16, label, 50 if mobile else 46, INK, 650, 'text-anchor="middle" letter-spacing="2"'
-    )
-    css = ".brush{animation:pan 12s ease-in-out infinite alternate}@keyframes pan{to{transform:translate(15px,-5px)}}"
-    return svg(body, h, label, animated, w, css=css, background="#FFDED0")
+    zh = lang == "zh"
+    w, h = (720, 102) if mobile else (1200, 106)
+    title = "查看全部仓库" if zh else "All repositories"
+    body = rule(w, 0) + label(title, w - 71, 66, 32 if mobile else 27, bold=True, color=BLUE, align="right")
+    body += '<g class="jump">' + arrow(w - 54, 43, 27) + "</g>"
+    css = ".jump{animation:hint 9s ease-in-out infinite}@keyframes hint{60%,90%{transform:none}75%{transform:translate(4px,-4px)}}"
+    return svg(body, h, title, animated, w, css=css)
 
 
 def footer_mobile(lang, animated):
@@ -324,31 +385,26 @@ def footer_mobile(lang, animated):
 
 
 def assets():
-    renderers = {
-        "hero": hero,
-        "project": project,
-        "focus": focus,
-        "toolbox": toolbox,
-        "craft": craft,
-        "footer": footer,
-    }
+    renderers = {"hero": hero, "focus": focus, "craft": craft, "toolbox": toolbox, "footer": footer}
     for lang in ("zh", "en"):
         for mobile in (False, True):
+            variant = "-mobile" if mobile else ""
+            yield f"intro{variant}-{lang}.svg", intro(lang, mobile)
             for animated in (False, True):
-                suffix = f'{"-mobile" if mobile else ""}-{lang}{"" if animated else "-static"}.svg'
+                suffix = f'{variant}-{lang}{"" if animated else "-static"}.svg'
                 for name, renderer in renderers.items():
                     yield name + suffix, renderer(lang, animated, mobile)
-                for key in PROJECT_CARDS:
-                    yield "project-" + key + suffix, project_card(key, lang, animated, mobile)
+                for key in PROJECTS:
+                    base = "project" if key == "twin" else "project-" + key
+                    yield base + suffix, project_card(key, lang, animated, mobile)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    count = 0
-    for name, content in assets():
+    generated = dict(assets())
+    for name, content in generated.items():
         (OUT / name).write_text(content, encoding="utf-8", newline="\n")
-        count += 1
-    print(f"Generated {count} bilingual desktop/mobile profile assets.")
+    print(f"Generated {len(generated)} bilingual desktop/mobile profile assets.")
 
 
 if __name__ == "__main__":

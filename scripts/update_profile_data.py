@@ -7,7 +7,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from build_profile_assets import OUT, INK, MUTED, BLUE, TEAL, svg, text
+from build_profile_assets import OUT, MUTED, label, svg, text
 
 QUERY = """query Profile($login: String!, $after: String) {
   user(login: $login) {
@@ -62,20 +62,32 @@ def fetch_profile(token, username):
 
 def render_stats(profile, lang, mobile=False):
     zh = lang == "zh"
-    body = ""
-    labels = ["公开原创仓库", "获得星标", "近一年贡献", "关注者"] if zh else ["Public non-fork repos", "Stars received", "Yearly contributions", "Followers"]
-    for i, (key, label) in enumerate(zip(("repositories", "stars", "contributions", "followers"), labels)):
-        x = 36 + (i % 2) * 350 if mobile else 36 + i * 292
-        y = (i // 2) * 124 if mobile else 0
-        value = profile.get(key)
-        body += text(x, (70 if mobile else 72)+y, f"{value:,}" if isinstance(value, int) else "—", 55 if mobile else 50, BLUE if i % 2 == 0 else TEAL, 700)
-        body += text(x, (112 if mobile else 111)+y, label, 31 if mobile else 24, MUTED)
-        if i and not mobile:
-            body += f'<path d="M{x-26} 31V114" stroke="#BED7E7" stroke-width="2"/>'
+    w = 720 if mobile else 1200
+    title = "开源动态" if zh else "GitHub activity"
     updated = profile.get("updated")
-    caption = ("更新于 " if zh else "Updated ") + updated if updated else ("等待首次更新" if zh else "Awaiting first update")
-    body += text(36, 300 if mobile else 161, caption, 27 if mobile else 22, MUTED)
-    return svg(body, 330 if mobile else 185, "GitHub动态" if zh else "GitHub activity", False, 720 if mobile else 1200)
+    stamp = ("更新于 " if zh else "Updated ") + updated if updated else ("等待首次更新" if zh else "Awaiting first update")
+    body = label(title, 20, 79, 40 if mobile else 41, bold=True, spacing=-12)
+    caption = updated if mobile and updated else stamp
+    body += label(caption, w - 20, 76, 26 if mobile else 23, color=MUTED, align="right")
+    metrics = [
+        ("repositories", "公开原创仓库", "Public non-fork repos", "原创仓库", "Repos"),
+        ("stars", "获得星标", "Stars received", "获得星标", "Stars"),
+        ("contributions", "近一年贡献", "Yearly contributions", "一年贡献", "Contribs"),
+        ("followers", "关注者", "Followers", "关注者", "Followers"),
+    ]
+    description = [title, stamp]
+    for i, (key, cn, en, narrow_cn, narrow_en) in enumerate(metrics):
+        value = profile.get(key)
+        number = f"{value:,}" if isinstance(value, int) else "—"
+        full = cn if zh else en
+        description.append(f"{full} {number}")
+        caption = (narrow_cn if zh else narrow_en) if mobile else full
+        x = (i + .5) * w / 4
+        body += label(number, x, 180 if mobile else 185, 53 if mobile else 62, bold=True, spacing=-24, align="center")
+        body += label(caption,x,235 if mobile else 239,29 if mobile else 25,color=MUTED,align="center")
+    return svg(body,255, " · ".join(description), False, w)
+
+
 
 
 def render_calendar(profile):

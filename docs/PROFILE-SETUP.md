@@ -1,14 +1,16 @@
 # GitHub主页维护
 
-[中文主页](../README.md)和[英文主页](../README.en.md)使用相同的项目顺序、锚点和图片组合。换语言会打开对应的README文件。所有图片都从本仓库加载。
+[中文主页](../README.md)和[英文主页](../README.en.md)使用相同的项目顺序和图片组合。点击署名区的语言链接即可切换。项目整行链接到仓库。文档、下载、开发示例和技术栈放在两个折叠区内。
 
 ## 修改项目和插图
 
-两个主要项目在首图和简介之后。MCP State Twin展示开发预览，HashMM-RAG-Agent指向历史公开版本。秋招公告聚合、ApplyKit和简历填写助手按实际使用顺序排列。简历填写保留人工核对步骤，不自动提交申请。
+同步调整两份README中的图片、替代文字、项目链接和文档说明。MCP State Twin是开发预览，HashMM-RAG-Agent展示历史版本。简历填写助手保留人工核对步骤，不自动提交申请。
 
-修改项目时，同步调整两份README中的链接、图片替代文字与项目说明。主项目标题和简介在[生成脚本](../scripts/build_profile_assets.py)的`FEATURES`中，工具名称与图形分别见`PROJECT_CARDS`和`project_card`。标题轮廓和底图的来源见[设计说明](DESIGN-NOTES.md)。
+- [build_profile_assets.py](../scripts/build_profile_assets.py)中的`PROJECTS`和`SHORT`分别维护常规与窄屏文案。
+- [project_marks.py](../scripts/project_marks.py)绘制五个项目图形。
+- [设计说明](DESIGN-NOTES.md)记录底图、字号、颜色和字体来源。
 
-在仓库根目录运行以下命令即可重建静态与动态资源，并检查布局和数据。
+日常构建只使用Python标准库。在仓库根目录运行以下命令。
 
 ```bash
 python scripts/build_profile_assets.py
@@ -16,16 +18,20 @@ python scripts/frame_contribution_snake.py
 python -m unittest discover -s tests -v
 ```
 
-- 第一条命令从`assets/profile/art/`读取本地JPEG和字形，生成中英文、桌面和窄屏共80份SVG。
-- 第二条命令把现有贪吃蛇和静态贡献数据放进同尺寸的中英文外框，保留原始动画、贡献日期和次数。
-- 测试会比较生成结果和仓库文件。提交时同时包含脚本与对应图片。早期的`generate_profile_visuals.py`用于旧版目录。
+第一条命令生成84份设计资源。第二条命令使用已有的贪吃蛇和真实贡献日历，保留原始动画、日期和次数。测试会比较生成结果和仓库文件。提交时一并包含脚本及对应图片。
+
+当新增的文字超出现有字形集时，使用安装了`fonttools`的开发环境和Manrope、Noto Sans SC的可变字重TTF文件，先重建字形，再执行上述命令。常规统计刷新无需字体文件。
+
+```bash
+python scripts/outline_profile_type.py /path/to/Manrope-VF.ttf /path/to/NotoSansSC-VF.ttf
+```
 
 ## 检查实际页面
 
-1. 在GitHub上打开两个语言版本，检查封面、项目图、三个工具的文字与链接。五个项目都应直接可见。
-2. 检查窄屏和桌面布局。宽度不超过600px时，项目描述分行，流程图改为纵向，统计区改为两列。
-3. 开启减少动态效果后检查`picture`的资源选择。窄屏静态条件优先，其次是桌面静态、窄屏动态和桌面默认图。贡献日历的静态版应保留真实数据。
-4. 展开开发笔记中的两个条目，核对示例、技术栈和返回顶部入口。
+1. 在GitHub上打开两个语言版本，核对封面构图、署名、五个项目的整行链接和全部仓库入口。
+2. 宽度不超过600px时，使用短版描述与窄屏字号。确保图形、标题、说明和箭头互不覆盖。
+3. 选中减少动态效果后，手机静态条件优先，其次是桌面静态、手机动态和桌面默认图。静态贡献图保留真实日期和值。
+4. 展开两个折叠区，核对下载入口、项目说明、示例和技术栈。
 
 ## 数据与更新
 

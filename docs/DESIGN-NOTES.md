@@ -1,24 +1,25 @@
 # Profile design notes
 
-The profile opens with a blue panorama and one short introduction. The two links in that sentence take the reader to the corresponding projects. The main projects have wide covers. The three job tools use smaller illustrations with selectable text and direct links to documentation or downloads.
+This profile reads as one page inside GitHub's own layout. A panoramic image opens the page. The name, introduction and language switch share a single line of navigation below the artwork. Five equal project rows lead directly to their repositories. Each row has a distinct illustration, a title, a sentence and an arrow. Activity data follows the project list. Guides, downloads and the engineering notes live in two native disclosure sections.
 
-## Artwork and typography
+## Cover
 
-The two panoramas in [assets/profile/art](../assets/profile/art/) are the selected, UI-free versions reconstructed from screenshots of the [OpenDesign studio backgrounds](https://open-design.ai/zh/#top). The Motion image shows a film wall. The Design image uses sky blue, apricot and coral brushwork. The SVGs embed local JPEG copies, so opening the profile does not make requests to OpenDesign.
+The two local panoramas in [assets/profile/art](../assets/profile/art/) are UI-free versions reconstructed from screenshots of the [OpenDesign studio backgrounds](https://open-design.ai/zh/#top). The first uses sky blue, apricot and coral brushwork. The second shows a film wall. They crossfade over 20 seconds. The static cover shows the brushwork. The wide view keeps the 2.35:1 composition and the narrow view keeps the focal point in the centre. Only the cover embeds these images.
 
-The hero crossfades over 18 seconds. Each project uses a detail from one panorama. The text sits on a solid surface fading into the image. The footer uses a lighter crop of the brushwork. No project information depends on an animation.
+## Layout and type
 
-The three display titles use outlined [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif) lettering. Regular letters and italic numerals share a 1,000-unit baseline grid. The font's [SIL Open Font License](../assets/profile/art/OFL.txt) is included. The paths and advance widths in `lettering.json` are inputs to the renderer. A new display title needs an outline and a matching accessible label. Other labels use system fonts.
+The project illustrations are drawn on a common 120-unit grid in [project_marks.py](../scripts/project_marks.py). All rows use the same baselines and margins. A short version of each description fits the phone view. The project name, description and release status also appear in the image alternative text. Links and text in the two disclosures remain selectable.
 
-| Element | Colour |
-| --- | --- |
-| Text and secondary text | `#102E47`, `#38526A` |
-| Project surfaces | `#E9F5FC`, `#FFF1E4` |
-| Links inside illustrations and diagram lines | `#075D9A`, `#006973` |
-| Warm accent | `#904023` |
+[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) provide the display glyphs. The checked-in [lettering.json](../assets/profile/art/lettering.json) contains a small set of paths and advances on a 1,000-unit grid. See the [font licenses](../assets/profile/art/OFL.txt). There is no external font request.
+
+| Element | Light | Dark |
+| --- | --- | --- |
+| Paper | `#FFFFFF` | `#0D1117` |
+| Primary type | `#132433` | `#F0F6FC` |
+| Secondary type | `#526376` | `#B6C5D3` |
+| Action | `#1069B5` | `#79C3FF` |
+| Rule | `#E4EAF0` | `#2E3B47` |
 
 ## Rendering
 
-The two READMEs use GitHub's native links and disclosure controls. The narrow version recomposes the artwork and stacks diagram labels. Each `picture` selects the static narrow variant first when the reader prefers reduced motion on a small screen. Static and animated layouts have identical view boxes.
-
-Run the commands in [PROFILE-SETUP.md](PROFILE-SETUP.md) after an edit. Generating the visual assets uses the Python standard library. Real statistics and the contribution animation have a separate update workflow.
+The SVGs select the palette with `prefers-color-scheme`. GitHub's native `picture` support handles narrow layouts and reduced motion. The static and animated variants have matching view boxes. The contribution animation and the static calendar use the same area. The [maintenance guide](PROFILE-SETUP.md) covers reproduction and data updates.
