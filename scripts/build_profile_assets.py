@@ -143,7 +143,7 @@ def tile(key, mobile, title, body, motion=""):
     # the SVG viewport leaves all edges between adjacent links perfectly flat.
     defs = f"""<clipPath id="scene"><rect width="{w}" height="{h}" rx="{radius}"/></clipPath>
 <linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="{h}">
-<stop stop-color="#00517B" stop-opacity=".28"/><stop offset=".28" stop-color="#0F4963" stop-opacity=".29"/>
+<stop stop-color="#003E68" stop-opacity=".36"/><stop offset=".28" stop-color="#043756" stop-opacity=".43"/>
 <stop offset=".54" stop-color="#527DA0" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="{h}">

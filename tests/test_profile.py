@@ -62,7 +62,7 @@ class ProfileTests(unittest.TestCase):
             source = (ROOT / filename).read_text(encoding="utf-8")
             for key in visuals.PROJECTS:
                 after = source.split(f'<a id="project-{key}"></a>', 1)[1]
-                self.assertRegex(after, r'^<a href="https://github.com/augety121/[^"]+"><picture>')
+                self.assertRegex(after, r'^<a href="https://github.com/augety121/[^"]+"(?: title="[^"]+")?><picture>')
                 row = after.split("</picture>", 1)[0]
                 width = "100%" if key == "twin" else "50%"
                 self.assertIn(f'width="{width}" align="top"', row)
@@ -167,6 +167,8 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(row.count('width="50%" align="top"'), 2)
                 self.assertEqual(row.count('<a href="https://github.com/augety121/'), 2)
                 self.assertNotRegex(row, r">\s+<")
+                self.assertEqual(len(re.findall(r'alt="[^"]{1,12}"', row)), 2)
+                self.assertEqual(len(re.findall(r'title="[^"]+ · [^"]+"', row)), 2)
 
     def test_reproducible_assets_and_static_dimensions(self):
         assets = dict(visuals.assets())
