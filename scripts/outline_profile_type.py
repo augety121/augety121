@@ -15,21 +15,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manrope", type=Path)
     parser.add_argument("noto_sans_sc", type=Path)
+    parser.add_argument("dm_serif_text", type=Path)
     args = parser.parse_args()
     fonts = (TTFont(args.manrope), TTFont(args.noto_sans_sc))
-    weights = {"regular": (540, 440), "bold": (750, 670)}
+    display = TTFont(args.dm_serif_text)
+    weights = {"regular": (540, 440), "medium": (680, 530), "bold": (750, 670)}
     glyphs = {role: {} for role in weights}
     sets = {
         role: [f.getGlyphSet(location={"wght": w}) for f, w in zip(fonts, pair)]
         for role, pair in weights.items()
     }
 
+    glyphs["display"] = {}
+    display_set = display.getGlyphSet()
+
     def outline(role, char):
         known = glyphs[role]
         if char not in known:
             index = 0 if ord(char) < 128 else 1
-            font = fonts[index]
-            glyphset = sets[role][index]
+            font = display if role == "display" else fonts[index]
+            glyphset = display_set if role == "display" else sets[role][index]
             glyph = glyphset[font.getBestCmap()[ord(char)]]
             factor = 1000 / font["head"].unitsPerEm
             pen = SVGPathPen(glyphset, ntos=lambda value: str(round(value)))
@@ -46,7 +51,7 @@ def main():
         for mobile in (False, True):
             stats.render_stats({}, lang, mobile)
             stats.render_stats({"updated": "0123456789-:, UTC+"}, lang, mobile)
-    for role in weights:
+    for role in ("regular", "bold"):
         for char in "0123456789 ,.-":
             outline(role, char)
     payload = json.dumps(glyphs, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

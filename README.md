@@ -1,50 +1,10 @@
 <p>
-  <a id="top"></a><a id="about"></a><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile-zh.svg" />
-    <img src="./assets/profile/hero-zh.svg" width="100%" align="top" alt="天空蓝、杏橙和浅绿的笔触，渐变到一面发光的影像墙。" />
-  </picture>
-  <a href="./README.en.md"><picture>
-    <source media="(max-width: 600px)" srcset="./assets/profile/intro-mobile-zh.svg" />
-    <img src="./assets/profile/intro-zh.svg" width="100%" align="top" alt="augety121 · 我做AI Agent，也写一些让求职更轻松的小工具。切换至English。" />
-  </picture></a>
-  <a id="work"></a><a id="project-twin"></a><a href="https://github.com/augety121/MCP-State-Twin"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-mobile-zh.svg" />
-    <img src="./assets/profile/project-zh.svg" width="100%" align="top" alt="MCP State Twin · 开发预览 · 从同一份快照出发，比较Agent改了哪些数据。" />
-  </picture></a>
-  <a id="project-hashmm"></a><a href="https://github.com/augety121/HashMM-RAG-Agent"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-hashmm-mobile-zh.svg" />
-    <img src="./assets/profile/project-hashmm-zh.svg" width="100%" align="top" alt="HashMM-RAG-Agent · 历史版本 · 检索本地资料，核对回答的出处，继续上次的任务。" />
-  </picture></a>
-  <a id="tools"></a><a id="project-autumn"></a><a href="https://github.com/augety121/autumn-jobs-crawler"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-autumn-mobile-zh.svg" />
-    <img src="./assets/profile/project-autumn-zh.svg" width="100%" align="top" alt="秋招公告聚合 · 把企业校招公告整理成Excel，保留原文链接。" />
-  </picture></a>
-  <a id="project-applykit"></a><a href="https://github.com/augety121/ApplyKit"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-applykit-mobile-zh.svg" />
-    <img src="./assets/profile/project-applykit-zh.svg" width="100%" align="top" alt="ApplyKit · 在Windows上裁图、转换PDF，按上传限制压缩文件。" />
-  </picture></a>
-  <a id="project-resume"></a><a href="https://github.com/augety121/jianlitianxie"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-resume-mobile-zh.svg" />
-    <img src="./assets/profile/project-resume-zh.svg" width="100%" align="top" alt="简历填写助手 · 核对本地简历，按需填写网申表单，提交由你决定。" />
-  </picture></a>
-  <a href="https://github.com/augety121?tab=repositories&amp;type=public"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-zh.svg" />
-    <img src="./assets/profile/footer-zh.svg" width="100%" align="top" alt="查看全部公开仓库" />
-  </picture></a>
+<a id="top"></a><a id="about"></a><a href="./README.en.md"><picture><source media="(max-width: 600px)" srcset="./assets/profile/intro-mobile-zh.svg" /><img src="./assets/profile/intro-zh.svg" width="100%" align="top" alt="Switch to English" /></picture></a>
+<picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile-zh.svg" /><img src="./assets/profile/hero-zh.svg" width="100%" align="top" alt="augety121 · 我做AI Agent，也写求职小工具。" /></picture>
+<a id="work"></a><a id="project-twin"></a><a href="https://github.com/augety121/MCP-State-Twin"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-mobile-zh.svg" /><img src="./assets/profile/project-zh.svg" width="100%" align="top" alt="MCP State Twin · 开发预览 · 从同一份快照出发，对比两个Agent分别改了什么。" /></picture></a>
+<a id="project-hashmm"></a><a href="https://github.com/augety121/HashMM-RAG-Agent"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-hashmm-mobile-zh.svg" /><img src="./assets/profile/project-hashmm-zh.svg" width="50%" align="top" alt="HashMM-RAG-Agent · 历史版本 · 检索本地资料，核对回答的出处，继续上次的任务。" /></picture></a><a id="tools"></a><a id="project-autumn"></a><a href="https://github.com/augety121/autumn-jobs-crawler"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-autumn-mobile-zh.svg" /><img src="./assets/profile/project-autumn-zh.svg" width="50%" align="top" alt="秋招公告聚合 · 把企业校招公告整理成Excel，保留原文链接。" /></picture></a>
+<a id="project-applykit"></a><a href="https://github.com/augety121/ApplyKit"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-applykit-mobile-zh.svg" /><img src="./assets/profile/project-applykit-zh.svg" width="50%" align="top" alt="ApplyKit · 在Windows上裁图、转换PDF，按上传限制压缩文件。" /></picture></a><a id="project-resume"></a><a href="https://github.com/augety121/jianlitianxie"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-resume-mobile-zh.svg" /><img src="./assets/profile/project-resume-zh.svg" width="50%" align="top" alt="简历填写助手 · 核对本地简历，按需填写网申表单，提交由你决定。" /></picture></a>
+<a href="https://github.com/augety121?tab=repositories&amp;type=public"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-zh-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-zh-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-zh.svg" /><img src="./assets/profile/footer-zh.svg" width="100%" align="top" alt="查看全部公开仓库" /></picture></a>
   <a id="activity"></a><picture>
     <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-zh.svg" />
     <img src="./assets/profile/stats-zh.svg" width="100%" align="top" alt="公开原创仓库、获得星标和近一年贡献。更新时间见图。" />

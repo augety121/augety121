@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Build the bilingual GitHub profile from local artwork and portable type outlines."""
-from base64 import b64encode
 from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
 
-from project_marks import mark
+from project_marks import box, image, jump, thumbnail
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "profile"
@@ -54,18 +53,6 @@ def svg(body, height, title, animated=False, width=1200, *, defs="", css="", bac
 
 
 @lru_cache
-def jpeg(name):
-    return b64encode((ART / f"{name}.jpg").read_bytes()).decode("ascii")
-
-
-def painting(name, w, h, cls=""):
-    return (
-        f'<image width="{w}" height="{h}" class="{cls}" '
-        f'preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,{jpeg(name)}"/>'
-    )
-
-
-@lru_cache
 def outlines():
     return json.loads((ART / "lettering.json").read_text(encoding="utf-8"))
 
@@ -74,9 +61,9 @@ def glyph(role, char):
     return outlines()[role][char]
 
 
-def label(value, x, y, size, *, color=INK, bold=False, spacing=0, align="left", max_width=None):
+def label(value, x, y, size, *, color=INK, bold=False, spacing=0, align="left", max_width=None, face=None):
     """Place local glyphs on a shared baseline and retain the actual text for readers."""
-    role = "bold" if bold else "regular"
+    role = face or ("bold" if bold else "regular")
     offset, items = 0, []
     for char in value:
         advance, path = glyph(role, char)
@@ -96,73 +83,22 @@ def label(value, x, y, size, *, color=INK, bold=False, spacing=0, align="left", 
     )
 
 
-def arrow(x, y, size):
-    return (
-        f'<path class="arrow" transform="translate({x} {y}) scale({size/24:g})" '
-        'd="M3 21L21 3M4 3H21V20" stroke="#63809A" fill="none" stroke-linecap="round" '
-        'stroke-linejoin="round" stroke-width="2"/>'
-    )
+# A single background is partitioned by GitHub link boundaries. All positions
+# below are in the coordinate space of the entire scene, including half-width links.
+def studio(mobile=False):
+    data = art_pack()
+    return data["mobile" if mobile else "desktop"]
 
 
-def rule(width, y):
-    return f'<rect x="20" width="{width-40}" y="{y}" height="1.6" {fill("#E4EAF0")}/>'
+@lru_cache
+def art_pack():
+    return json.loads((ART / "studio.json").read_text(encoding="utf-8"))
 
 
-def hero(lang, animated, mobile=False):
-    zh = lang == "zh"
-    w, h = (720, 415) if mobile else (1200, 510)
-    title = "augety121 · " + ("Agent开发者" if zh else "Agent developer")
-    body = painting("design", w, h)
-    if animated:
-        body += painting("motion", w, h, "alternate")
-    css = """.alternate{opacity:0;animation:exposure 20s ease-in-out infinite}
-@keyframes exposure{0%,31%,100%{opacity:0}49%,81%{opacity:1}}"""
-    return svg(body, h, title, animated, w, css=css, background="#80C5F2", radius=24)
-
-
-def hero_mobile(lang, animated):
-    return hero(lang, animated, True)
-
-
-def intro(lang, mobile=False):
-    zh = lang == "zh"
-    w, h = (720, 240) if mobile else (1200, 214)
-    x = 20
-    size = 76 if mobile else 82
-    title = "augety121"
-    body = label(title, x, 94 if mobile else 105, size, bold=True, spacing=-49)
-    # A small pressed sun shares its colour with the brushwork in the cover.
-    offset = sum(glyph("bold", c)[0] - 49 for c in title) + 49
-    cx = x + offset * size / 1000 + (20 if mobile else 19)
-    body += f'<circle cx="{cx:.2f}" cy="{79 if mobile else 90}" r="11" fill="#FF7747"/>'
-    switch = "English" if zh else "中文"
-    body += label(
-        switch, w - 72, 84 if mobile else 94, 33 if mobile else 26, color=BLUE, bold=True, align="right"
-    )
-    body += arrow(w - 55, 58 if mobile else 72, 30 if mobile else 25)
-    if mobile:
-        lines = (
-            ("我做AI Agent，也写一些", "让求职更轻松的小工具。")
-            if zh
-            else ("I build AI agents and small tools", "for job applications.")
-        )
-        for n, line in enumerate(lines):
-            body += label(line, x, 164 + 47 * n, 35 if zh else 34, color=MUTED, max_width=w - 40)
-    else:
-        line = (
-            "我做AI Agent，也写一些让求职更轻松的小工具。"
-            if zh
-            else "I build AI agents and small tools for job applications."
-        )
-        body += label(line, x, 171, 31, color=MUTED, max_width=w - 40)
-    return svg(body, h, "augety121 · " + switch, False, w)
-
-
-# Each project has a dedicated hit target, with the same spacing in both languages.
 PROJECTS = {
     "twin": (
-        ("MCP State Twin", "从同一份快照出发，比较Agent改了哪些数据。", "开发预览"),
-        ("MCP State Twin", "Compare what agents change from the same snapshot.", "Preview"),
+        ("MCP State Twin", "从同一份快照出发，对比两个Agent分别改了什么。", "开发预览"),
+        ("MCP State Twin", "Compare two agents starting from the same snapshot.", "Preview"),
     ),
     "hashmm": (
         ("HashMM-RAG-Agent", "检索本地资料，核对回答的出处，继续上次的任务。", "历史版本"),
@@ -183,52 +119,151 @@ PROJECTS = {
 }
 
 SHORT = {
-    "twin": ("对比Agent执行前后的数据", "Compare agent runs"),
-    "hashmm": ("查本地资料，核对回答出处", "Search files and verify sources"),
-    "autumn": ("收集校招公告，导出Excel", "Export job postings to Excel"),
-    "applykit": ("裁图、转换PDF和压缩文件", "Crop, convert and compress"),
-    "resume": ("按需填写，保留手动提交", "Fill forms with manual review"),
+    "hashmm": ("HashMM", "HashMM"),
+    "autumn": ("秋招公告", "Job Posts"),
+    "applykit": ("ApplyKit", "ApplyKit"),
+    "resume": ("简历填写", "Resume Fill"),
 }
+BIO = ("我做AI Agent，也写求职小工具。", "I build AI agents and job search tools.")
+STUDIO_CSS = """.night{display:none}.letter{color:#162D40}
+@media(prefers-color-scheme:dark){.day{display:none}.night{display:inline}.letter{color:#fff}}"""
 
 
-def project_card(key, lang, animated, mobile=False):
-    en = lang == "en"
-    name, description, status = PROJECTS[key][en]
-    w, h = (720, 183) if mobile else (1200, 180)
-    x = 155 if mobile else 194
-    size = 110 if mobile else 126
-    defs, graphic = mark(key, 24 if mobile else 30, 36 if mobile else 27, size)
-    body = rule(w, 0)
-    body += f'<g class="object">{graphic}</g>'
-    body += label(
-        name,
-        x,
-        77 if mobile else 74,
-        42 if mobile else 44,
-        bold=True,
-        spacing=-20,
-        max_width=495 if mobile else 720,
-    )
-    short = SHORT[key][en] if mobile else description
-    body += label(
-        short, x, 135 if mobile else 131, 32 if mobile else 28, color=MUTED, max_width=520 if mobile else 960
-    )
-    if status and not mobile:
-        body += label(status, w - 106, 70, 23, color=MUTED, align="right")
-    body += arrow(w - 66, 74 if mobile else 72, 36)
-    css = """.object{animation:drift 8s ease-in-out infinite}
-@keyframes drift{50%{transform:translateY(-5px)}}"""
-    return svg(
-        body, h, " · ".join(v for v in (name, description, status) if v), animated, w, defs=defs, css=css
-    )
+def tile(key, mobile, title, body, motion=""):
+    layout = studio(mobile)
+    w, h = layout["width"], layout["height"]
+    part = layout["parts"][key]
+    x, y, width, height = (part[k] for k in ("x", "y", "w", "h"))
+    title = escape(title, quote=True)
+    radius = 48 if mobile else 34
+    css = STUDIO_CSS
+    if motion:
+        css += motion + "\n@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+    # The frame follows only the four outside corners. Intersecting it with
+    # the SVG viewport leaves all edges between adjacent links perfectly flat.
+    defs = f"""<clipPath id="scene"><rect width="{w}" height="{h}" rx="{radius}"/></clipPath>
+<linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="{h}">
+<stop stop-color="#00517B" stop-opacity=".28"/><stop offset=".28" stop-color="#0F4963" stop-opacity=".29"/>
+<stop offset=".54" stop-color="#527DA0" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="{h}">
+<stop stop-color="#BFDEFF" stop-opacity=".22"/><stop offset=".28" stop-color="#C9EDFF" stop-opacity="0"/>
+</linearGradient>
+<filter id="soft" x="-40%" y="-75%" width="180%" height="250%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="14"/></filter>"""
+    art = ""
+    for theme, name, gradient in (("day", "design", "sky"), ("night", "motion", "tint")):
+        layer = image(part[name], x, y, width, height)
+        art += f'<g class="{theme}">{layer}' + box(x, y, width, height, 0, f"url(#{gradient})") + "</g>"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="{x} {y} {width} {height}" preserveAspectRatio="none" role="img" aria-label="{title}">
+<title>{title}</title>
+<defs>{defs}<style>{css}</style></defs>
+<g clip-path="url(#scene)">{art}{body}</g>
+</svg>
+"""
+
+
+def intro(lang, mobile=False):
+    title = "中文" if lang == "en" else "English"
+    x = studio(mobile)["width"] - (77 if mobile else 68)
+    y = 74 if mobile else 56
+    content = label(title, x, y, 31 if mobile else 22, color="currentColor", face="medium", align="right")
+    content += jump(x + 9, y - (25 if mobile else 18), 30 if mobile else 22, stroke=1.95)
+    return tile("intro", mobile, title, f'<g class="letter">{content}</g>')
+
+
+def hero(lang, animated, mobile=False):
+    bio = BIO[lang == "en"]
+    x, y = (360, 263) if mobile else (600, 150)
+    body = '<g class="letter">'
+    body += label("augety121", x, y, 108 if mobile else 98, face="display", color="currentColor", align="center", spacing=-14)
+    body += label(bio, x, y + (76 if mobile else 66), 32 if mobile else 26,
+                  color="currentColor", align="center", max_width=632 if mobile else 808)
+    body += '</g>'
+    # Keep the rays in the side margins, clear of the letterforms.
+    if animated:
+        body += f'<g transform="translate({70 if mobile else 175} {y-23})"><g class="gleam" opacity="0">'
+        body += '<path d="M-60 13 Q-7 0 12 -3" stroke="#FFFFEB" fill="none" stroke-width="1.2"/>'
+        body += '<circle cx="12" cy="-3" r="2" fill="#fff"/></g></g>'
+    motion = """.gleam{animation:pass 12s cubic-bezier(.24,.72,.38,1) infinite}
+@keyframes pass{0%,32%,100%{opacity:0;transform:translate(-120px,25px)}
+7%{opacity:.8}26%{opacity:0;transform:translate(47px,-10px)}}"""
+    return tile("hero", mobile, "augety121 · " + bio, body, motion if animated else "")
+
+
+def hero_mobile(lang, animated):
+    return hero(lang, animated, True)
 
 
 def project(lang, animated, mobile=False):
-    return project_card("twin", lang, animated, mobile)
+    en = lang == "en"
+    name, description, status = PROJECTS["twin"][en]
+    x, y, width, height, radius = (44, 417, 632, 225, 44) if mobile else (196, 270, 808, 153, 36)
+    body = box(x, y + 9, width, height, radius, "#162F40", 'opacity=".15" filter="url(#soft)"')
+    body += box(x, y, width, height, radius, "#FFFEFD")
+    body += label(name, x + 36, y + (77 if mobile else 65), 44 if mobile else 39,
+                  color="#15191E", face="medium", spacing=-26)
+    if mobile:
+        lines = (("Run agents from one snapshot.", "Compare what they change.") if en
+                 else ("让两个Agent从同一起点出发，", "比较它们分别改了什么。"))
+    else:
+        lines = (description,)
+    for i, line in enumerate(lines):
+        body += label(line, x + 36, y + (144 + i * 46 if mobile else 116), 32 if mobile else 25,
+                      color="#45494D", spacing=-5, max_width=width - (70 if mobile else 148))
+    cx, cy = x + width - 73, y + (65 if mobile else height // 2)
+    body += f'<circle cx="{cx}" cy="{cy}" r="34" fill="#191C1D"/>'
+    body += '<g class="open">' + jump(cx - 17, cy - 17, 34, "white", 1.6) + '</g>'
+    motion = """.open{animation:hint 12s ease-in-out infinite}
+@keyframes hint{0%,22%,40%,100%{transform:none}29%{transform:translate(4px,-4px)}}"""
+    return tile("twin", mobile, " · ".join((name, status, description)), body, motion if animated else "")
 
 
 def project_mobile(lang, animated):
     return project(lang, animated, True)
+
+
+def project_card(key, lang, animated, mobile=False):
+    if key == "twin":
+        return project(lang, animated, mobile)
+    en = lang == "en"
+    name, description, status = PROJECTS[key][en]
+    part = studio(mobile)["parts"][key]
+    x = part["x"] + ((9 if mobile else 8) if part["x"] else (44 if mobile else 196))
+    row = int(key in ("applykit", "resume"))
+    y = 674 + 125 * row if mobile else 449 + 99 * row
+    width, height = (307, 107) if mobile else (396, 83)
+    body = box(x + 2, y + 7, width - 4, height, height / 2, "#0F2D44", 'opacity=".15" filter="url(#soft)"')
+    body += box(x, y, width, height, height / 2, "white")
+    title = SHORT[key][en] if mobile else name
+    body += label(title, x + (26 if mobile else 32), y + height // 2 + (12 if mobile else 9),
+                  32 if mobile else 25, color="#15191E", spacing=-12, max_width=width - (116 if mobile else 110))
+    cx, cy = x + width - (48 if mobile else 39), y + height / 2
+    body += thumbnail(art_pack()["details"][key], cx, cy, mobile, height)
+    delay = 4 + list(SHORT).index(key) * .7
+    motion = f""".detail{{animation:breathe 12s ease-in-out {delay:g}s infinite}}
+@keyframes breathe{{0%,30%,100%{{transform:none}}13%{{transform:scale(1.13)}}}}"""
+    return tile(key, mobile, " · ".join(v for v in (name, status, description) if v), body, motion if animated else "")
+
+
+def footer(lang, animated, mobile=False):
+    title = "全部仓库" if lang == "zh" else ("All repos" if mobile else "All repositories")
+    width, height = (223 if lang == "en" else 211, 72) if mobile else (241 if lang == "en" else 169, 56)
+    layout = studio(mobile)
+    x = layout["width"] - (35 if mobile else 36) - width
+    y = layout["height"] - (43 if mobile else 32) - height
+    body = box(x, y, width, height, height / 2, "white", 'opacity=".86"')
+    size = 30 if mobile else 23
+    body += label(title, x + (26 if mobile else 23), y + height / 2 + (11 if mobile else 8),
+                  size, color="#15191E", face="medium", max_width=width - (86 if mobile else 68))
+    body += '<g class="jump">' + jump(x + width - size - 20, y + (height - size) / 2, size, "#15191E") + '</g>'
+    motion = """.jump{animation:hint 12s ease-in-out 8s infinite}
+@keyframes hint{0%,23%,100%{transform:none}11%{transform:translate(3px,-3px)}}"""
+    return tile("footer", mobile, title, body, motion if animated else "")
+
+
+def footer_mobile(lang, animated):
+    return footer(lang, animated, True)
 
 
 TRACE = """
@@ -368,20 +403,6 @@ def toolbox(lang, animated, mobile=False):
 
 def toolbox_mobile(lang, animated):
     return toolbox(lang, animated, True)
-
-
-def footer(lang, animated, mobile=False):
-    zh = lang == "zh"
-    w, h = (720, 102) if mobile else (1200, 106)
-    title = "查看全部仓库" if zh else "All repositories"
-    body = rule(w, 0) + label(title, w - 71, 66, 32 if mobile else 27, bold=True, color=BLUE, align="right")
-    body += '<g class="jump">' + arrow(w - 54, 43, 27) + "</g>"
-    css = ".jump{animation:hint 9s ease-in-out infinite}@keyframes hint{60%,90%{transform:none}75%{transform:translate(4px,-4px)}}"
-    return svg(body, h, title, animated, w, css=css)
-
-
-def footer_mobile(lang, animated):
-    return footer(lang, animated, True)
 
 
 def assets():

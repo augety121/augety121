@@ -1,13 +1,13 @@
 # GitHub主页维护
 
-[中文主页](../README.md)和[英文主页](../README.en.md)使用相同的项目顺序和图片组合。点击署名区的语言链接即可切换。项目整行链接到仓库。文档、下载、开发示例和技术栈放在两个折叠区内。
+[中文主页](../README.md)和[英文主页](../README.en.md)使用相同的项目顺序和图片组合。右上角的链接切换语言。浅色模式显示晴空笔触，深色模式显示影像墙。主项目和四个小入口分别直达对应仓库。文档、下载、开发示例和技术栈放在两个折叠区内。
 
 ## 修改项目和插图
 
 同步调整两份README中的图片、替代文字、项目链接和文档说明。MCP State Twin是开发预览，HashMM-RAG-Agent展示历史版本。简历填写助手保留人工核对步骤，不自动提交申请。
 
 - [build_profile_assets.py](../scripts/build_profile_assets.py)中的`PROJECTS`和`SHORT`分别维护常规与窄屏文案。
-- [project_marks.py](../scripts/project_marks.py)绘制五个项目图形。
+- [project_marks.py](../scripts/project_marks.py)绘制入口中的倾斜缩略图和箭头。每行两个项目各占一半宽度，同一行两个链接之间不要插入空格或换行。
 - [设计说明](DESIGN-NOTES.md)记录底图、字号、颜色和字体来源。
 
 日常构建只使用Python标准库。在仓库根目录运行以下命令。
@@ -20,15 +20,15 @@ python -m unittest discover -s tests -v
 
 第一条命令生成84份设计资源。第二条命令使用已有的贪吃蛇和真实贡献日历，保留原始动画、日期和次数。测试会比较生成结果和仓库文件。提交时一并包含脚本及对应图片。
 
-当新增的文字超出现有字形集时，使用安装了`fonttools`的开发环境和Manrope、Noto Sans SC的可变字重TTF文件，先重建字形，再执行上述命令。常规统计刷新无需字体文件。
+当新增的文字超出现有字形集时，使用安装了`fonttools`的开发环境和Manrope、Noto Sans SC的可变字重TTF文件及DM Serif Text常规体，先重建字形，再执行上述命令。常规统计刷新无需字体文件。
 
 ```bash
-python scripts/outline_profile_type.py /path/to/Manrope-VF.ttf /path/to/NotoSansSC-VF.ttf
+python scripts/outline_profile_type.py /path/to/Manrope-VF.ttf /path/to/NotoSansSC-VF.ttf /path/to/DMSerifText-Regular.ttf
 ```
 
 ## 检查实际页面
 
-1. 在GitHub上打开两个语言版本，核对封面构图、署名、五个项目的整行链接和全部仓库入口。
+1. 在GitHub上打开两个语言版本，核对两套背景、署名、五个项目的链接和全部仓库入口。
 2. 宽度不超过600px时，使用短版描述与窄屏字号。确保图形、标题、说明和箭头互不覆盖。
 3. 选中减少动态效果后，手机静态条件优先，其次是桌面静态、手机动态和桌面默认图。静态贡献图保留真实日期和值。
 4. 展开两个折叠区，核对下载入口、项目说明、示例和技术栈。

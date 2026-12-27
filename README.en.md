@@ -1,50 +1,10 @@
 <p>
-  <a id="top"></a><a id="about"></a><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile-en.svg" />
-    <img src="./assets/profile/hero-en.svg" width="100%" align="top" alt="Sky blue, apricot and mint brushwork fading into a glowing wall of photographs." />
-  </picture>
-  <a href="./README.md"><picture>
-    <source media="(max-width: 600px)" srcset="./assets/profile/intro-mobile-en.svg" />
-    <img src="./assets/profile/intro-en.svg" width="100%" align="top" alt="augety121 · I build AI agents and small tools for job applications. 切换到中文。" />
-  </picture></a>
-  <a id="work"></a><a id="project-twin"></a><a href="https://github.com/augety121/MCP-State-Twin"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-mobile-en.svg" />
-    <img src="./assets/profile/project-en.svg" width="100%" align="top" alt="MCP State Twin · Preview · Compare what agents change from the same snapshot." />
-  </picture></a>
-  <a id="project-hashmm"></a><a href="https://github.com/augety121/HashMM-RAG-Agent"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-hashmm-mobile-en.svg" />
-    <img src="./assets/profile/project-hashmm-en.svg" width="100%" align="top" alt="HashMM-RAG-Agent · Archive · Search local files, check sources and resume tasks." />
-  </picture></a>
-  <a id="tools"></a><a id="project-autumn"></a><a href="https://github.com/augety121/autumn-jobs-crawler"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-autumn-mobile-en.svg" />
-    <img src="./assets/profile/project-autumn-en.svg" width="100%" align="top" alt="Autumn Jobs Crawler · Collect campus job posts and source links in Excel." />
-  </picture></a>
-  <a id="project-applykit"></a><a href="https://github.com/augety121/ApplyKit"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-applykit-mobile-en.svg" />
-    <img src="./assets/profile/project-applykit-en.svg" width="100%" align="top" alt="ApplyKit · Crop photos, convert PDFs and shrink files on Windows." />
-  </picture></a>
-  <a id="project-resume"></a><a href="https://github.com/augety121/jianlitianxie"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/project-resume-mobile-en.svg" />
-    <img src="./assets/profile/project-resume-en.svg" width="100%" align="top" alt="Resume Fill Assistant · Review saved details and fill forms without submitting." />
-  </picture></a>
-  <a href="https://github.com/augety121?tab=repositories&amp;type=public"><picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-en-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-en-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-en.svg" />
-    <img src="./assets/profile/footer-en.svg" width="100%" align="top" alt="View all public repositories" />
-  </picture></a>
+<a id="top"></a><a id="about"></a><a href="./README.md"><picture><source media="(max-width: 600px)" srcset="./assets/profile/intro-mobile-en.svg" /><img src="./assets/profile/intro-en.svg" width="100%" align="top" alt="切换到中文" /></picture></a>
+<picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile-en.svg" /><img src="./assets/profile/hero-en.svg" width="100%" align="top" alt="augety121 · I build AI agents and job search tools." /></picture>
+<a id="work"></a><a id="project-twin"></a><a href="https://github.com/augety121/MCP-State-Twin"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-mobile-en.svg" /><img src="./assets/profile/project-en.svg" width="100%" align="top" alt="MCP State Twin · Preview · Compare two agents starting from the same snapshot." /></picture></a>
+<a id="project-hashmm"></a><a href="https://github.com/augety121/HashMM-RAG-Agent"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-hashmm-mobile-en.svg" /><img src="./assets/profile/project-hashmm-en.svg" width="50%" align="top" alt="HashMM-RAG-Agent · Archive · Search local files, check sources and resume tasks." /></picture></a><a id="tools"></a><a id="project-autumn"></a><a href="https://github.com/augety121/autumn-jobs-crawler"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-autumn-mobile-en.svg" /><img src="./assets/profile/project-autumn-en.svg" width="50%" align="top" alt="Autumn Jobs Crawler · Collect campus job posts and source links in Excel." /></picture></a>
+<a id="project-applykit"></a><a href="https://github.com/augety121/ApplyKit"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-applykit-mobile-en.svg" /><img src="./assets/profile/project-applykit-en.svg" width="50%" align="top" alt="ApplyKit · Crop photos, convert PDFs and shrink files on Windows." /></picture></a><a id="project-resume"></a><a href="https://github.com/augety121/jianlitianxie"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/project-resume-mobile-en.svg" /><img src="./assets/profile/project-resume-en.svg" width="50%" align="top" alt="Resume Fill Assistant · Review saved details and fill forms without submitting." /></picture></a>
+<a href="https://github.com/augety121?tab=repositories&amp;type=public"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-en-static.svg" /><source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-en-static.svg" /><source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-en.svg" /><img src="./assets/profile/footer-en.svg" width="100%" align="top" alt="View all public repositories" /></picture></a>
   <a id="activity"></a><picture>
     <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-en.svg" />
     <img src="./assets/profile/stats-en.svg" width="100%" align="top" alt="Public non-fork repositories, stars received and yearly contributions, with the update time." />
