@@ -368,9 +368,18 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("等待首次", data.render_stats({}, "zh"))
         self.assertIn("—", data.render_stats({}, "zh"))
 
+    def test_activity_shows_three_project_metrics_without_repeating_the_sidebar(self):
+        sample = dict(repositories=6, stars=52, contributions=2419, followers=4)
+        for lang in ("zh", "en"):
+            for mobile in (False, True):
+                root = ET.fromstring(data.render_stats(sample, lang, mobile))
+                labels = [g.get("aria-label") for g in root.iter("{http://www.w3.org/2000/svg}g") if g.get("aria-label")]
+                self.assertEqual(labels[2::2], ["6", "52", "2,419"])
+                self.assertNotIn("关注者" if lang == "zh" else "Followers", root.get("aria-label"))
+
     def test_repository_pagination(self):
         def page(stars, more, cursor):
-            return {"followers": {"totalCount": 5}, "repositories": {"totalCount": 102, "nodes": [{"stargazerCount": s} for s in stars], "pageInfo": {"hasNextPage": more, "endCursor": cursor}}, "contributionsCollection": {"contributionCalendar": {"totalContributions": 88, "weeks": []}}}
+            return {"repositories": {"totalCount": 102, "nodes": [{"stargazerCount": s} for s in stars], "pageInfo": {"hasNextPage": more, "endCursor": cursor}}, "contributionsCollection": {"contributionCalendar": {"totalContributions": 88, "weeks": []}}}
         with patch.object(data, "request_page", side_effect=[page([1] * 100, True, "next"), page([3, 4], False, None)]) as request:
             result = data.fetch_profile("test-token", "test-user")
         self.assertEqual(result["stars"], 107)

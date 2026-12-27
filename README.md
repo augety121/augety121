@@ -47,7 +47,7 @@
   </picture></a>
   <a id="activity"></a><picture>
     <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-zh.svg" />
-    <img src="./assets/profile/stats-zh.svg" width="100%" align="top" alt="公开原创仓库、获得星标、近一年贡献和关注者。更新时间见图。" />
+    <img src="./assets/profile/stats-zh.svg" width="100%" align="top" alt="公开原创仓库、获得星标和近一年贡献。更新时间见图。" />
   </picture>
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-mobile-zh-static.svg" />

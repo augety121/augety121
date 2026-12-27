@@ -44,6 +44,5 @@ python scripts/outline_profile_type.py /path/to/Manrope-VF.ttf /path/to/NotoSans
 | 公开原创仓库 | 个人拥有的公开非fork仓库 |
 | 获得星标 | 上述仓库的星标总和，按页读取 |
 | 近一年贡献 | GitHub贡献日历返回的总数 |
-| 关注者 | GitHub公开的关注者总数 |
 
-卡片使用采集时间。首次更新前显示破折号。仅在初始化空仓库时使用`--placeholder`，已有数据的仓库无需执行此操作。
+关注者数量由GitHub个人资料栏显示。统计图使用采集时间，首次更新前显示破折号。仅在初始化空仓库时使用`--placeholder`，已有数据的仓库无需执行此操作。

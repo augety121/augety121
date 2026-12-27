@@ -47,7 +47,7 @@
   </picture></a>
   <a id="activity"></a><picture>
     <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-en.svg" />
-    <img src="./assets/profile/stats-en.svg" width="100%" align="top" alt="Public non-fork repositories, stars, yearly contributions and followers, with the update time." />
+    <img src="./assets/profile/stats-en.svg" width="100%" align="top" alt="Public non-fork repositories, stars received and yearly contributions, with the update time." />
   </picture>
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-mobile-en-static.svg" />
