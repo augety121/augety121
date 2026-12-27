@@ -1,6 +1,6 @@
 <p align="right">
   <a id="top"></a><a id="about"></a>
-  <a href="#work">项目</a> &nbsp;·&nbsp; <a href="#tools">工具</a> &nbsp;·&nbsp; <a href="#craft">开发笔记</a> &nbsp;·&nbsp; <a href="#activity">动态</a> &nbsp; / &nbsp; <a href="./README.en.md" lang="en">English</a>
+  <a href="#work">项目</a> · <a href="#tools">工具</a> · <a href="#craft">开发笔记</a> · <a href="#activity">动态</a> / <a href="./README.en.md" lang="en">English</a>
 </p>
 
 <p>
@@ -13,11 +13,12 @@
 </p>
 
 <p align="center">
-  我做<strong>Agent开发</strong>，想看清<a href="#project-twin">工具改了哪些数据</a>，也想知道<a href="#project-hashmm">回答引用了哪些资料</a>。
+  我做<strong>Agent开发</strong>，想看清<a href="#project-twin">工具改了什么</a>，也想知道<a href="#project-hashmm">答案从哪里来</a>。
 </p>
 
+<a id="work"></a><a id="project-twin"></a>
+
 <p>
-  <a id="work"></a><a id="project-twin"></a>
   <a href="https://github.com/augety121/MCP-State-Twin">
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-zh-static.svg" />
@@ -29,11 +30,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121/MCP-State-Twin">源码</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md">评测指南</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md">实现进度</a>
+  <a href="https://github.com/augety121/MCP-State-Twin">源码</a> · <a href="https://github.com/augety121/MCP-State-Twin#快速开始">快速开始</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md">评测指南</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md">进度</a>
 </p>
 
+<a id="project-hashmm"></a>
+
 <p>
-  <a id="project-hashmm"></a>
   <a href="https://github.com/augety121/HashMM-RAG-Agent">
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-zh-static.svg" />
@@ -45,7 +47,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121/HashMM-RAG-Agent">历史源码</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent#核心能力">核心能力</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent#系统架构">系统架构</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md">参与协作</a>
+  <a href="https://github.com/augety121/HashMM-RAG-Agent">历史源码</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#核心能力">功能</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#系统架构">架构</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md">参与协作</a>
 </p>
 
 <a id="tools"></a>
@@ -64,8 +66,8 @@
     <img src="./assets/profile/project-autumn-zh.svg" align="left" width="48" height="48" alt="秋招公告聚合" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/autumn-jobs-crawler">秋招公告聚合</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/autumn-jobs-crawler#readme">使用说明</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md">采集范围</a><br/>
-  把企业官网的校招公告整理成Excel，保留来源链接，标出需要人工核对的条目。
+  <strong><a href="https://github.com/augety121/autumn-jobs-crawler">秋招公告聚合</a></strong> · <a href="https://github.com/augety121/autumn-jobs-crawler#readme">使用说明</a><br/>
+  从<a href="https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md">企业官网</a>收集校招公告，导出Excel，保留原文链接并标出待核对的条目。
 </p>
 
 <p>
@@ -78,7 +80,7 @@
     <img src="./assets/profile/project-applykit-zh.svg" align="left" width="48" height="48" alt="ApplyKit" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/ApplyKit">ApplyKit</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/ApplyKit/releases">下载</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/ApplyKit#下载与使用">使用说明</a><br/>
+  <strong><a href="https://github.com/augety121/ApplyKit">ApplyKit</a></strong> · <a href="https://github.com/augety121/ApplyKit/releases">下载</a> · <a href="https://github.com/augety121/ApplyKit#下载与使用">使用说明</a><br/>
   在Windows本地裁剪图片、转换PDF、按大小上限压缩文件，保留原件。
 </p>
 
@@ -92,8 +94,8 @@
     <img src="./assets/profile/project-resume-zh.svg" align="left" width="48" height="48" alt="简历填写助手" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/jianlitianxie">简历填写助手</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/jianlitianxie#使用">使用说明</a><br/>
-  在Chrome或Edge里按经历核对本地资料，只填写选中的内容，不自动提交申请。
+  <strong><a href="https://github.com/augety121/jianlitianxie">简历填写助手</a></strong> · <a href="https://github.com/augety121/jianlitianxie#使用">使用说明</a><br/>
+  在Chrome或Edge中核对本地资料，只填选中字段，不自动提交申请。
 </p>
 
 <a id="craft"></a>
@@ -178,5 +180,5 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121?tab=repositories&amp;type=public">所有仓库</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/issues">评测讨论</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/augety121/issues">主页反馈</a> &nbsp;·&nbsp; <a href="#top">返回顶部</a>
+  <a href="https://github.com/augety121?tab=repositories&amp;type=public">仓库</a> · <a href="https://github.com/augety121/MCP-State-Twin/issues">评测讨论</a> · <a href="https://github.com/augety121/augety121/issues">主页反馈</a> · <a href="#top">返回顶部</a>
 </p>

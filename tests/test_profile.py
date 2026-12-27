@@ -52,6 +52,16 @@ class ProfileTests(unittest.TestCase):
             self.assertLess(source.index('id="project-resume"'), source.index("<details>"))
             self.assertLess(source.rindex("</details>"), source.index('id="activity"'))
 
+    def test_feature_anchors_precede_the_cover_paragraph(self):
+        # Inline anchors alongside a tall image land on its bottom baseline in GitHub.
+        for filename in ("README.md", "README.en.md"):
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            for key in ("twin", "hashmm"):
+                after = source.split(f'<a id="project-{key}"></a>', 1)[1]
+                self.assertRegex(after, r'^\s*\n\n<p>\s*<a href="https://github.com/[^"]+">\s*<picture>')
+            start_link = "/blob/main/README.en.md#quick-start" if filename == "README.en.md" else "#快速开始"
+            self.assertEqual(source.count("MCP-State-Twin" + start_link), 2)
+
     def test_project_visual_hierarchy_and_mobile_type(self):
         ns = "{http://www.w3.org/2000/svg}"
         for lang in ("zh", "en"):

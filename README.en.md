@@ -1,6 +1,6 @@
 <p align="right">
   <a id="top"></a><a id="about"></a>
-  <a href="#work">Work</a> &nbsp;·&nbsp; <a href="#tools">Tools</a> &nbsp;·&nbsp; <a href="#craft">Notes</a> &nbsp;·&nbsp; <a href="#activity">Activity</a> &nbsp; / &nbsp; <a href="./README.md" lang="zh-CN">简体中文</a>
+  <a href="#work">Work</a> · <a href="#tools">Tools</a> · <a href="#craft">Notes</a> · <a href="#activity">Activity</a> / <a href="./README.md" lang="zh-CN">中文</a>
 </p>
 
 <p>
@@ -16,8 +16,9 @@
   I build <strong>AI agents</strong> and trace <a href="#project-twin">what their tools change</a> and <a href="#project-hashmm">which sources they cite</a>.
 </p>
 
+<a id="work"></a><a id="project-twin"></a>
+
 <p>
-  <a id="work"></a><a id="project-twin"></a>
   <a href="https://github.com/augety121/MCP-State-Twin">
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-en-static.svg" />
@@ -29,11 +30,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121/MCP-State-Twin">Source</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/blob/main/README.en.md#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md">Evaluation guide</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md">Status</a>
+  <a href="https://github.com/augety121/MCP-State-Twin">Source</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/README.en.md#quick-start">Quick start</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md">Evaluation</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md">Status</a>
 </p>
 
+<a id="project-hashmm"></a>
+
 <p>
-  <a id="project-hashmm"></a>
   <a href="https://github.com/augety121/HashMM-RAG-Agent">
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-en-static.svg" />
@@ -45,7 +47,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121/HashMM-RAG-Agent">Source archive</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent#核心能力">Features</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent#系统架构">Architecture</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md">Contribute</a>
+  <a href="https://github.com/augety121/HashMM-RAG-Agent">Archive</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#核心能力">Features</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#系统架构">Design</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md">Contribute</a>
 </p>
 
 <a id="tools"></a>
@@ -64,8 +66,8 @@ Three tools I built to <a href="#project-autumn">find job posts</a>, <a href="#p
     <img src="./assets/profile/project-autumn-en.svg" align="left" width="48" height="48" alt="Autumn Jobs Crawler" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/autumn-jobs-crawler">Autumn Jobs Crawler</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/autumn-jobs-crawler#readme">Guide</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md">Scope</a><br/>
-  Collect campus jobs from company websites in Excel, with source links and a review queue.
+  <strong><a href="https://github.com/augety121/autumn-jobs-crawler">Autumn Jobs Crawler</a></strong> · <a href="https://github.com/augety121/autumn-jobs-crawler#readme">Guide</a><br/>
+  Collect job posts from <a href="https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md">company websites</a> in Excel, with links to the originals and flags for review.
 </p>
 
 <p>
@@ -78,7 +80,7 @@ Three tools I built to <a href="#project-autumn">find job posts</a>, <a href="#p
     <img src="./assets/profile/project-applykit-en.svg" align="left" width="48" height="48" alt="ApplyKit" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/ApplyKit">ApplyKit</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/ApplyKit/releases">Download</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/ApplyKit#下载与使用">Guide</a><br/>
+  <strong><a href="https://github.com/augety121/ApplyKit">ApplyKit</a></strong> · <a href="https://github.com/augety121/ApplyKit/releases">Download</a> · <a href="https://github.com/augety121/ApplyKit#下载与使用">Guide</a><br/>
   Crop images, convert PDFs and compress files to a size limit on Windows. Originals stay intact.
 </p>
 
@@ -92,7 +94,7 @@ Three tools I built to <a href="#project-autumn">find job posts</a>, <a href="#p
     <img src="./assets/profile/project-resume-en.svg" align="left" width="48" height="48" alt="Resume Fill Assistant" />
   </picture>
   </a>
-  <strong><a href="https://github.com/augety121/jianlitianxie">Resume Fill Assistant</a></strong> &nbsp;·&nbsp; <a href="https://github.com/augety121/jianlitianxie#使用">Guide</a><br/>
+  <strong><a href="https://github.com/augety121/jianlitianxie">Resume Fill Assistant</a></strong> · <a href="https://github.com/augety121/jianlitianxie#使用">Guide</a><br/>
   Review saved entries in Chrome or Edge and fill selected fields. The extension never submits applications automatically.
 </p>
 
@@ -178,5 +180,5 @@ I use Go for [MCP evaluation](https://github.com/augety121/MCP-State-Twin) and P
 </p>
 
 <p align="center">
-  <a href="https://github.com/augety121?tab=repositories&amp;type=public">Repositories</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/MCP-State-Twin/issues">MCP issues</a> &nbsp;·&nbsp; <a href="https://github.com/augety121/augety121/issues">Feedback</a> &nbsp;·&nbsp; <a href="#top">Top</a>
+  <a href="https://github.com/augety121?tab=repositories&amp;type=public">Repos</a> · <a href="https://github.com/augety121/MCP-State-Twin/issues">MCP issues</a> · <a href="https://github.com/augety121/augety121/issues">Feedback</a> · <a href="#top">Top</a>
 </p>
