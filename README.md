@@ -1,184 +1,113 @@
-<p align="right">
-  <a id="top"></a><a id="about"></a>
-  <a href="#work">项目</a> · <a href="#tools">工具</a> · <a href="#craft">开发笔记</a> · <a href="#activity">动态</a> / <a href="./README.en.md" lang="en">English</a>
-</p>
-
 <p>
-  <picture>
+  <a id="top"></a><a id="about"></a><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/hero-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile-zh.svg" />
-    <img src="./assets/profile/hero-zh.svg" width="100%" alt="augety121 · Agent开发者" />
+    <img src="./assets/profile/hero-zh.svg" width="100%" align="top" alt="天空蓝、杏橙和浅绿的笔触，渐变到一面发光的影像墙。" />
   </picture>
-</p>
-
-<p align="center">
-  我做<strong>Agent开发</strong>，想看清<a href="#project-twin">工具改了什么</a>，也想知道<a href="#project-hashmm">答案从哪里来</a>。
-</p>
-
-<a id="work"></a><a id="project-twin"></a>
-
-<p>
-  <a href="https://github.com/augety121/MCP-State-Twin">
-  <picture>
+  <a href="./README.en.md"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/profile/intro-mobile-zh.svg" />
+    <img src="./assets/profile/intro-zh.svg" width="100%" align="top" alt="augety121 · 我做AI Agent，也写一些让求职更轻松的小工具。切换至English。" />
+  </picture></a>
+  <a id="work"></a><a id="project-twin"></a><a href="https://github.com/augety121/MCP-State-Twin"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/project-mobile-zh.svg" />
-    <img src="./assets/profile/project-zh.svg" width="100%" alt="MCP State Twin · 从同一份快照出发，在隔离环境中比较两次运行的最终状态。Go与MCP，开发预览。" />
-  </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/augety121/MCP-State-Twin">源码</a> · <a href="https://github.com/augety121/MCP-State-Twin#快速开始">快速开始</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md">评测指南</a> · <a href="https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md">进度</a>
-</p>
-
-<a id="project-hashmm"></a>
-
-<p>
-  <a href="https://github.com/augety121/HashMM-RAG-Agent">
-  <picture>
+    <img src="./assets/profile/project-zh.svg" width="100%" align="top" alt="MCP State Twin · 开发预览 · 从同一份快照出发，比较Agent改了哪些数据。" />
+  </picture></a>
+  <a id="project-hashmm"></a><a href="https://github.com/augety121/HashMM-RAG-Agent"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-hashmm-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/project-hashmm-mobile-zh.svg" />
-    <img src="./assets/profile/project-hashmm-zh.svg" width="100%" alt="HashMM-RAG-Agent · 本地优先的Agent工作空间，支持检索、引用和任务恢复。公开仓库展示历史版本。" />
-  </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/augety121/HashMM-RAG-Agent">历史源码</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#核心能力">功能</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent#系统架构">架构</a> · <a href="https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md">参与协作</a>
-</p>
-
-<a id="tools"></a>
-
-## 求职工具
-
-从<a href="#project-autumn">找公告</a>到<a href="#project-applykit">准备材料</a>，再到<a href="#project-resume">填写简历</a>，我把反复要做的事写成了三个小工具。
-
-<p>
-  <a id="project-autumn"></a>
-  <a href="https://github.com/augety121/autumn-jobs-crawler">
-  <picture>
+    <img src="./assets/profile/project-hashmm-zh.svg" width="100%" align="top" alt="HashMM-RAG-Agent · 历史版本 · 检索本地资料，核对回答的出处，继续上次的任务。" />
+  </picture></a>
+  <a id="tools"></a><a id="project-autumn"></a><a href="https://github.com/augety121/autumn-jobs-crawler"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-autumn-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/project-autumn-mobile-zh.svg" />
-    <img src="./assets/profile/project-autumn-zh.svg" align="left" width="48" height="48" alt="秋招公告聚合" />
-  </picture>
-  </a>
-  <strong><a href="https://github.com/augety121/autumn-jobs-crawler">秋招公告聚合</a></strong> · <a href="https://github.com/augety121/autumn-jobs-crawler#readme">使用说明</a><br/>
-  从<a href="https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md">企业官网</a>收集校招公告，导出Excel，保留原文链接并标出待核对的条目。
-</p>
-
-<p>
-  <a id="project-applykit"></a>
-  <a href="https://github.com/augety121/ApplyKit">
-  <picture>
+    <img src="./assets/profile/project-autumn-zh.svg" width="100%" align="top" alt="秋招公告聚合 · 把企业校招公告整理成Excel，保留原文链接。" />
+  </picture></a>
+  <a id="project-applykit"></a><a href="https://github.com/augety121/ApplyKit"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-applykit-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/project-applykit-mobile-zh.svg" />
-    <img src="./assets/profile/project-applykit-zh.svg" align="left" width="48" height="48" alt="ApplyKit" />
-  </picture>
-  </a>
-  <strong><a href="https://github.com/augety121/ApplyKit">ApplyKit</a></strong> · <a href="https://github.com/augety121/ApplyKit/releases">下载</a> · <a href="https://github.com/augety121/ApplyKit#下载与使用">使用说明</a><br/>
-  在Windows本地裁剪图片、转换PDF、按大小上限压缩文件，保留原件。
-</p>
-
-<p>
-  <a id="project-resume"></a>
-  <a href="https://github.com/augety121/jianlitianxie">
-  <picture>
+    <img src="./assets/profile/project-applykit-zh.svg" width="100%" align="top" alt="ApplyKit · 在Windows上裁图、转换PDF，按上传限制压缩文件。" />
+  </picture></a>
+  <a id="project-resume"></a><a href="https://github.com/augety121/jianlitianxie"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/project-resume-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/project-resume-mobile-zh.svg" />
-    <img src="./assets/profile/project-resume-zh.svg" align="left" width="48" height="48" alt="简历填写助手" />
+    <img src="./assets/profile/project-resume-zh.svg" width="100%" align="top" alt="简历填写助手 · 核对本地简历，按需填写网申表单，提交由你决定。" />
+  </picture></a>
+  <a href="https://github.com/augety121?tab=repositories&amp;type=public"><picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-zh-static.svg" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-zh-static.svg" />
+    <source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-zh.svg" />
+    <img src="./assets/profile/footer-zh.svg" width="100%" align="top" alt="查看全部公开仓库" />
+  </picture></a>
+  <a id="activity"></a><picture>
+    <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-zh.svg" />
+    <img src="./assets/profile/stats-zh.svg" width="100%" align="top" alt="公开原创仓库、获得星标、近一年贡献和关注者。更新时间见图。" />
   </picture>
-  </a>
-  <strong><a href="https://github.com/augety121/jianlitianxie">简历填写助手</a></strong> · <a href="https://github.com/augety121/jianlitianxie#使用">使用说明</a><br/>
-  在Chrome或Edge中核对本地资料，只填选中字段，不自动提交申请。
-</p>
-
-<a id="craft"></a>
-
-## 开发笔记
-
-修一个问题时，我会先留下能重现它的输入。改完拿同一份输入再跑一遍，看看结果变在哪里。
-
-<p>
   <picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/craft-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/craft-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/craft-mobile-zh.svg" />
-    <img src="./assets/profile/craft-zh.svg" width="100%" alt="复现问题、小步实现、对照结果、补上回归测试。" />
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-mobile-zh-static.svg" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-zh-static.svg" />
+    <source media="(max-width: 600px)" srcset="./assets/profile/contribution-mobile-zh.svg" />
+    <img src="./assets/profile/contribution-zh.svg" width="100%" align="top" alt="近一年真实贡献日历，动态版由贪吃蛇沿贡献格移动。" />
   </picture>
 </p>
 
 <details>
-<summary>两个Agent都说「完成了」，怎么比较它们的结果？</summary>
+<summary>项目文档与下载</summary>
 
-拿[MCP State Twin的示例](https://github.com/augety121/MCP-State-Twin#快速开始)来说。起点是一条打开的Issue。A分支新建一条，B分支关闭原来那条。两次调用都能成功，最后A有两条打开的Issue，B一条也没有。
+- **[MCP State Twin](https://github.com/augety121/MCP-State-Twin)** · 开发预览。可从[快速开始](https://github.com/augety121/MCP-State-Twin#快速开始)运行第一个示例，再读[评测指南](https://github.com/augety121/MCP-State-Twin/blob/main/docs/guides/EVALUATION-PROJECTS.md)和[实现进度](https://github.com/augety121/MCP-State-Twin/blob/main/docs/IMPLEMENTATION-STATUS.md)。
+- **[HashMM-RAG-Agent](https://github.com/augety121/HashMM-RAG-Agent)** · 公开仓库保留历史版本，包含[核心能力](https://github.com/augety121/HashMM-RAG-Agent#核心能力)、[系统架构](https://github.com/augety121/HashMM-RAG-Agent#系统架构)和[协作说明](https://github.com/augety121/HashMM-RAG-Agent/blob/main/COMMUNITY.md)。
+- **[秋招公告聚合](https://github.com/augety121/autumn-jobs-crawler)** · [使用说明](https://github.com/augety121/autumn-jobs-crawler#readme)和[采集范围](https://github.com/augety121/autumn-jobs-crawler/blob/main/SECURITY.md)。导出的校招公告保留原文链接，并标明待核对的记录。
+- **[ApplyKit](https://github.com/augety121/ApplyKit)** · [下载Windows版](https://github.com/augety121/ApplyKit/releases)或查看[使用说明](https://github.com/augety121/ApplyKit#下载与使用)。本地处理文件，保留原件。
+- **[简历填写助手](https://github.com/augety121/jianlitianxie)** · 在Chrome或Edge中核对本地资料，[按需填写](https://github.com/augety121/jianlitianxie#使用)选中的字段，不自动提交申请。
+
+</details>
+
+<details>
+<summary>开发笔记与技术栈</summary>
+
+**两个Agent都说「完成了」，怎么比较结果？**
+
+[MCP State Twin的示例](https://github.com/augety121/MCP-State-Twin#快速开始)从一条打开的Issue出发。A新建一条，B关闭原来那条。两次调用都成功了，但最后A有两条打开的Issue，B一条也没有。
 
 <p>
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/focus-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/focus-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/focus-mobile-zh.svg" />
-    <img src="./assets/profile/focus-zh.svg" width="100%" alt="同一快照分出A和B。A调用create_issue后有两条打开的Issue，B调用close_issue后原Issue已关闭。" />
+    <img src="./assets/profile/focus-zh.svg" width="100%" align="top" alt="从同一快照出发，A调用create_issue，B调用close_issue。" />
   </picture>
 </p>
 
-我会把两次运行隔离开，用`diff`对照最终状态。可以直接查看[初始数据](https://github.com/augety121/MCP-State-Twin/blob/main/examples/issue-tracker/state.json)和[工具定义](https://github.com/augety121/MCP-State-Twin/blob/main/examples/issue-tracker/twin.yaml)。
-
-</details>
-
-<a id="stack"></a>
-<details>
-<summary>常用语言与工具</summary>
+我会隔离这两次运行，再用`diff`对照最终状态。可以从[初始数据](https://github.com/augety121/MCP-State-Twin/blob/main/examples/issue-tracker/state.json)和[工具定义](https://github.com/augety121/MCP-State-Twin/blob/main/examples/issue-tracker/twin.yaml)复现这个例子。
 
 <p>
-  <picture>
+  <a id="craft"></a><picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/craft-mobile-zh-static.svg" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/craft-zh-static.svg" />
+    <source media="(max-width: 600px)" srcset="./assets/profile/craft-mobile-zh.svg" />
+    <img src="./assets/profile/craft-zh.svg" width="100%" align="top" alt="保留输入，做一次小改动，重跑对比，补充回归测试。" />
+  </picture>
+</p>
+
+**常用语言与工具**
+
+<p>
+  <a id="stack"></a><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/toolbox-mobile-zh-static.svg" />
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/toolbox-zh-static.svg" />
     <source media="(max-width: 600px)" srcset="./assets/profile/toolbox-mobile-zh.svg" />
-    <img src="./assets/profile/toolbox-zh.svg" width="100%" alt="编程语言有Python、TypeScript、Go、Kotlin。工程工具有Docker、PostgreSQL、Redis、Git、GitHub Actions。" />
+    <img src="./assets/profile/toolbox-zh.svg" width="100%" align="top" alt="语言有Python、TypeScript、Go、Kotlin。工具有Docker、PostgreSQL、Redis、Git和GitHub Actions。" />
   </picture>
 </p>
 
-我用Go做[MCP工具评测](https://github.com/augety121/MCP-State-Twin)，用Python处理[公告数据](https://github.com/augety121/autumn-jobs-crawler)。在[HashMM的公开历史版本](https://github.com/augety121/HashMM-RAG-Agent)里，还能看到桌面端和Android端如何接续同一个任务。
+我用Go做MCP工具评测，用Python处理校招公告。HashMM的历史版本里还保留了桌面端和Android端接续任务的实现。
+
+公开统计由GitHub Actions每日更新。贡献动画由[Platane/snk](https://github.com/Platane/snk)生成。欢迎参与[评测讨论](https://github.com/augety121/MCP-State-Twin/issues)或留下[主页反馈](https://github.com/augety121/augety121/issues)。
 
 </details>
-
-<a id="activity"></a>
-
-## 开源足迹
-
-<p>
-  <picture>
-    <source media="(max-width: 600px)" srcset="./assets/profile/stats-mobile-zh.svg" />
-    <img src="./assets/profile/stats-zh.svg" width="100%" alt="公开原创仓库、星标、近一年贡献与关注者，更新时间见图。" />
-  </picture>
-</p>
-
-<p>
-  <picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/contribution-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/contribution-mobile-zh.svg" />
-    <img src="./assets/profile/contribution-zh.svg" width="100%" alt="近一年的GitHub贡献日历，动态版由贪吃蛇沿贡献格移动。" />
-  </picture>
-</p>
-
-<sub>GitHub Actions每日更新统计和贡献日历。动画由<a href="https://github.com/Platane/snk">Platane/snk</a>生成。</sub>
-
-<p>
-  <picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-mobile-zh-static.svg" />
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile/footer-zh-static.svg" />
-    <source media="(max-width: 600px)" srcset="./assets/profile/footer-mobile-zh.svg" />
-    <img src="./assets/profile/footer-zh.svg" width="100%" alt="欢迎交流" />
-  </picture>
-</p>
-
-<p align="center">
-  <a href="https://github.com/augety121?tab=repositories&amp;type=public">仓库</a> · <a href="https://github.com/augety121/MCP-State-Twin/issues">评测讨论</a> · <a href="https://github.com/augety121/augety121/issues">主页反馈</a> · <a href="#top">返回顶部</a>
-</p>
