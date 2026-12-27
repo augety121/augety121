@@ -10,6 +10,8 @@ The four photographic details use OpenDesign's [design](https://open-design.ai/_
 
 ## Link geometry
 
+For each language, viewport and motion preference, all eight pictures share one `hero-scene` file. Each fragment such as `#twin` selects an SVG `view` with its own crop and intrinsic aspect ratio. Leave the root width and height unset. The unfragmented image shows the complete scene. Individual files remain in the `img` elements for clients that ignore picture sources.
+
 Each link in the README is a normal GitHub anchor. It wraps a responsive picture covering the corresponding part of the illustration. The desktop scene is 1200 × 752 and the phone scene is 720 × 1160. The four smaller projects occupy two rows with two half-width images on each row. Keep the links in a pair adjacent. A space or line break between them can move the second image to the next line. The source images use the same crop for every link in a row. The clips round only the outside corners.
 
 The [optional preparation script](../scripts/pack_profile_art.cjs) crops the two backgrounds and encodes the detail photographs into [studio.json](../assets/profile/art/studio.json). Rebuild the pack only after changing the art or the link boundaries. With Node.js and Sharp available, run `node scripts/pack_profile_art.cjs /path/to/Cards`. The source folder should contain the four WebP thumbnails named in the script. Daily builds read the checked-in pack with Python alone.

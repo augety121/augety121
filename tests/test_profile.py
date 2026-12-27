@@ -172,7 +172,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_reproducible_assets_and_static_dimensions(self):
         assets = dict(visuals.assets())
-        self.assertEqual(len(assets), 84)
+        self.assertEqual(len(assets), 92)
         for name, body in assets.items():
             with self.subTest(name=name):
                 self.assertEqual((visuals.OUT / name).read_text(encoding="utf-8"), body)
@@ -196,7 +196,7 @@ class ProfileTests(unittest.TestCase):
                         suffix = "" if animated else "-static"
                         base = "project" if key == "twin" else "project-" + key
                         asset = f"{base}{variant}-{lang}{suffix}.svg"
-                        self.assertIn(asset, readme)
+                        self.assertIn(f"hero-scene{variant}-{lang}{suffix}.svg#{key}", readme)
                         rendered = visuals.project_card(key, lang, animated, mobile)
                         self.assertEqual((ROOT / "assets/profile" / asset).read_text(encoding="utf-8"), rendered)
                         root = ET.fromstring(rendered)
@@ -312,6 +312,32 @@ class ProfileTests(unittest.TestCase):
                 self.assertTrue(sizes)
                 self.assertGreaterEqual(min(sizes), 24)
 
+    def test_scene_views_cover_the_same_link_targets(self):
+        ns = "{http://www.w3.org/2000/svg}"
+        for mobile in (False, True):
+            layout = visuals.studio(mobile)
+            bounds = {
+                key: " ".join(str(part[k]) for k in ("x", "y", "w", "h"))
+                for key, part in layout["parts"].items()
+            }
+            for lang in ("zh", "en"):
+                for animated in (False, True):
+                    root = ET.fromstring(visuals.scene(lang, animated, mobile))
+                    self.assertIsNone(root.get("width"))
+                    self.assertIsNone(root.get("height"))
+                    ids = [el.get("id") for el in root.iter() if el.get("id")]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    views = root.findall(f"{ns}view")
+                    self.assertEqual({v.get("id"): v.get("viewBox") for v in views}, bounds)
+                    for view in views:
+                        self.assertEqual(view.get("preserveAspectRatio"), "none")
+                        self.assertIn("content-" + view.get("id"), ids)
+                    for theme, art in (("day", "design"), ("night", "motion")):
+                        image = root.find(f'.//{ns}g[@class="{theme}"]/{ns}image')
+                        uri = image.get("{http://www.w3.org/1999/xlink}href")
+                        self.assertEqual(b64decode(uri.split(",", 1)[1], validate=True),
+                                         (visuals.ART / f"{art}.jpg").read_bytes())
+
     def test_responsive_motion_source_order(self):
         class Pictures(HTMLParser):
             def __init__(self):
@@ -330,7 +356,20 @@ class ProfileTests(unittest.TestCase):
             parser = Pictures()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertEqual(len(parser.items), 13)
-            for sources in parser.items:
+            keys = ("intro", "hero", "twin", "hashmm", "autumn", "applykit", "resume", "footer")
+            variants = (
+                ("(max-width: 600px) and (prefers-reduced-motion: reduce)", "-mobile", "-static"),
+                ("(prefers-reduced-motion: reduce)", "", "-static"),
+                ("(max-width: 600px)", "-mobile", ""),
+                ("(min-width: 0px)", "", ""),
+            )
+            for key, sources in zip(keys, parser.items[:8]):
+                self.assertEqual(len(sources), len(variants))
+                for item, (media, size, motion) in zip(sources, variants):
+                    self.assertEqual(item["media"], media)
+                    path = f"./assets/profile/hero-scene{size}-{lang}{motion}.svg"
+                    self.assertEqual(item["srcset"], f"{path}#{key}")
+            for sources in parser.items[8:]:
                 self.assertIn(len(sources), (1, 3))
                 if len(sources) == 1:
                     self.assertIn("-mobile-", sources[0]["srcset"])
@@ -392,7 +431,7 @@ class ProfileTests(unittest.TestCase):
     def test_local_links_and_languages(self):
         for lang, name in (("zh", "README.md"), ("en", "README.en.md")):
             source = (ROOT / name).read_text(encoding="utf-8")
-            for target in re.findall(r'(?:src|srcset|href)="(\./[^"?#]+)"', source):
+            for target in re.findall(r'(?:src|srcset|href)="(\./[^"?#]+)(?:#[^"]+)?"', source):
                 self.assertTrue((ROOT / target).is_file(), target)
             for anchor in re.findall(r'href="#([^"]+)"', source):
                 self.assertIn(f'id="{anchor}"', source)
