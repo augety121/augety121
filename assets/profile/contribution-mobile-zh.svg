@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="157" viewBox="0 0 720 157" role="img" aria-label="近一年贡献日历">
 <title>近一年贡献日历</title>
 <defs>
-
+<style>
+@media(prefers-color-scheme:dark){
+svg svg{--ce:#212A34;--c0:#212A34;--c1:#174E50;--c2:#187875;--c3:#33ABA2;--c4:#73E0C7;--cs:#87C7FF}
+rect[fill="#EAF2F4"]{fill:#212A34}
+rect[fill="#D4EDE7"]{fill:#174E50}
+rect[fill="#ABDBCf"]{fill:#187875}
+rect[fill="#75C4B3"]{fill:#33ABA2}
+rect[fill="#3CA28E"]{fill:#73E0C7}
+}
+</style>
 <clipPath id="frame"><rect width="720" height="157" rx="0"/></clipPath>
 <style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}@media(prefers-color-scheme:dark){.ink{fill:#F0F6FC}.muted{fill:#B6C5D3}.link{fill:#79C3FF}.teal{fill:#67DCC5}.rule{fill:#2E3B47}.paper{fill:#0D1117}.arrow{stroke:#A7B6C7}}</style>
 </defs>

@@ -10,6 +10,19 @@ from build_profile_assets import OUT, MUTED, svg
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 
+# Inherit the same five intensities in both snk and the static calendar.
+# Keep the original cells and animation rules untouched in the nested SVG.
+CALENDAR_STYLE = """<style>
+@media(prefers-color-scheme:dark){
+svg svg{--ce:#212A34;--c0:#212A34;--c1:#174E50;--c2:#187875;--c3:#33ABA2;--c4:#73E0C7;--cs:#87C7FF}
+rect[fill="#EAF2F4"]{fill:#212A34}
+rect[fill="#D4EDE7"]{fill:#174E50}
+rect[fill="#ABDBCf"]{fill:#187875}
+rect[fill="#75C4B3"]{fill:#33ABA2}
+rect[fill="#3CA28E"]{fill:#73E0C7}
+}
+</style>"""
+
 
 def parse_svg(source):
     if "<!DOCTYPE" in source.upper() or "<!ENTITY" in source.upper():
@@ -37,14 +50,13 @@ def render(source, lang, mobile=False):
     root = parse_svg(source)
     viewbox = [float(v) for v in root.attrib["viewBox"].replace(",", " ").split()]
     width = 720 if mobile else 1200
-    inner_width = width
-    inner_height = round(inner_width*viewbox[3]/viewbox[2])
+    inner_height = round(width*viewbox[3]/viewbox[2])
     if inner_height > width:
         raise ValueError("Unexpected contribution graph aspect ratio")
-    root.attrib.update(x="0", y="0", width=str(inner_width), height=str(inner_height))
+    root.attrib.update(x="0", y="0", width=str(width), height=str(inner_height))
     root.attrib["aria-hidden"] = "true"
     title = "近一年贡献日历" if lang == "zh" else "Contribution calendar for the past year"
-    return svg(ET.tostring(root, encoding="unicode"), inner_height, title, False, width)
+    return svg(ET.tostring(root, encoding="unicode"), inner_height, title, False, width, defs=CALENDAR_STYLE)
 
 
 def render_static(calendar_source, layout_source, lang, mobile=False):

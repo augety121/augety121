@@ -216,6 +216,16 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual([ET.tostring(e) for e in original], [ET.tostring(e) for e in nested])
                 self.assertEqual(rendered.attrib["width"], "720" if mobile else "1200")
 
+    def test_calendar_colours_match_across_theme_and_motion_variants(self):
+        styles = snake_frame.CALENDAR_STYLE
+        self.assertIn("prefers-color-scheme:dark", styles)
+        colours = re.findall(r"--c[0-4]:(#[0-9A-F]{6})", styles)
+        self.assertEqual(len(set(colours)), 5)
+        self.assertIn("--ce:" + colours[0], styles)
+        self.assertEqual(colours, re.findall(r"\{fill:(#[0-9A-F]{6})\}", styles))
+        for suffix in ("zh", "zh-static", "mobile-en", "mobile-en-static"):
+            self.assertIn(styles, (visuals.OUT / f"contribution-{suffix}.svg").read_text(encoding="utf-8"))
+
     def test_contribution_frame_rejects_unsafe_input(self):
         prefix = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 192">'
         for content in ('<script/>', '<image href="https://example.com/a.svg"/>', '<g onload="run()"/>', '<style>@import url(https://example.com/a.css)</style>'):
