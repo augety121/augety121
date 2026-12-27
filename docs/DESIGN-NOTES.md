@@ -10,11 +10,19 @@ The four photographic details use OpenDesign's [design](https://open-design.ai/_
 
 ## Link geometry
 
-For each language, viewport and motion preference, all eight pictures share one `hero-scene` file. Each fragment such as `#twin` selects an SVG `view` with its own crop and intrinsic aspect ratio. Leave the root width and height unset. The unfragmented image shows the complete scene. Individual files remain in the `img` elements for clients that ignore picture sources.
+For each language, viewport and motion preference, the eight parts of the header and the illustrations in the two disclosures share one `hero-scene` file. Each fragment such as `#twin` selects an SVG `view` with its own crop and intrinsic aspect ratio. Leave the root width and height unset. Opening the unfragmented image shows just the complete header. Clients that ignore picture sources use individual header files.
+
+The activity strip and calendar share a second file. The default view of `contribution` shows the calendar, while `#stats` selects the figures from the same data refresh. Generating these together lets daily updates leave the artwork alone. Run the framing script after changing any statistics files.
 
 Each link in the README is a normal GitHub anchor. It wraps a responsive picture covering the corresponding part of the illustration. The desktop scene is 1200 × 752 and the phone scene is 720 × 1160. The four smaller projects occupy two rows with two half-width images on each row. Keep the links in a pair adjacent. A space or line break between them can move the second image to the next line. The source images use the same crop for every link in a row. The clips round only the outside corners.
 
-The [optional preparation script](../scripts/pack_profile_art.cjs) crops the two backgrounds and encodes the detail photographs into [studio.json](../assets/profile/art/studio.json). Rebuild the pack only after changing the art or the link boundaries. With Node.js and Sharp available, run `node scripts/pack_profile_art.cjs /path/to/Cards`. The source folder should contain the four WebP thumbnails named in the script. Daily builds read the checked-in pack with Python alone.
+## Project guides and notes
+
+The first disclosure pairs each project's miniature cover with a primary action. Source links and supporting documents stay in the README. Below 384 px the cover leaves room for the text. The second disclosure uses the [issue-tracker example](https://github.com/augety121/MCP-State-Twin#快速开始). The two branches start from one open issue. Creating another leaves two open, while closing the original leaves none.
+
+The heading strips use the video, game, marketing and image backgrounds from [OpenDesign](https://open-design.ai/zh/#top). The five book covers use the matching thumbnails, including [Motion](https://open-design.ai/_astro/core/card-motion-portal.DNeXB-T8.webp). Their original rights remain with their respective owners.
+
+The [optional preparation script](../scripts/pack_profile_art.cjs) stores the header in [studio.json](../assets/profile/art/studio.json) and the smaller crops in [reading.json](../assets/profile/art/reading.json). With Node.js and Sharp available, run `node scripts/pack_profile_art.cjs /path/to/Cards`. The WebP files named in the script live in sibling folders named `Cards` and `Backgrounds`. Use `--reading-only` to refresh just the disclosures. Daily builds use the existing packs and Python alone.
 
 ## Lettering and motion
 

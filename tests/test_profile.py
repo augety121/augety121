@@ -273,12 +273,20 @@ class ProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 snake_frame.render(prefix+content+'</svg>', "zh")
 
-    def test_focus_and_contribution_locales(self):
+    def test_example_and_contribution_locales(self):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             source = (ROOT / filename).read_text(encoding="utf-8")
-            for asset in (f"focus-{lang}.svg", f"focus-mobile-{lang}.svg", f"contribution-{lang}.svg", f"contribution-mobile-{lang}.svg"):
+            for asset in (f"hero-scene-{lang}.svg#example", f"hero-scene-mobile-{lang}.svg#example",
+                          f"contribution-{lang}.svg", f"contribution-mobile-{lang}.svg"):
                 self.assertIn(asset, source)
             self.assertIn('id="top"', source)
+            self.assertIn("statetwin diff", source)
+            self.assertIn("/examples/issue-tracker/state.json", source)
+            self.assertIn("/examples/issue-tracker/twin.yaml", source)
+            for mobile in (False, True):
+                example = visuals.shelf(lang, mobile)["example"]
+                for term in ("create_issue", "close_issue", ">2</text>", ">0</text>"):
+                    self.assertIn(term, example)
 
     def test_static_contribution_keeps_real_cells_and_frame(self):
         source = (ROOT / "assets/profile/contribution-snake.svg").read_text(encoding="utf-8")
@@ -297,7 +305,34 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(static.attrib["viewBox"], animated.attrib["viewBox"])
                 self.assertNotIn("@keyframes", rendered)
                 variant = "mobile-" if mobile else ""
-                self.assertEqual((ROOT / f"assets/profile/contribution-{variant}{lang}-static.svg").read_text(encoding="utf-8"), rendered)
+                saved = (visuals.OUT / f"contribution-{variant}{lang}-static.svg").read_text(encoding="utf-8")
+                self.assertEqual(dates(ET.fromstring(saved)), original)
+                self.assertNotIn("@keyframes", saved)
+
+    def test_activity_views_keep_the_correct_statistics_and_calendar(self):
+        ns = "{http://www.w3.org/2000/svg}"
+        snake = (visuals.OUT / "contribution-snake.svg").read_text(encoding="utf-8")
+        calendar = (visuals.OUT / "contributions-static.svg").read_text(encoding="utf-8")
+        for lang in ("zh", "en"):
+            for mobile in (False, True):
+                name = ("mobile-" if mobile else "") + lang
+                stats = (visuals.OUT / f"stats-{name}.svg").read_text(encoding="utf-8")
+                for suffix, graph in (("", snake_frame.render(snake, lang, mobile)),
+                                      ("-static", snake_frame.render_static(calendar, snake, lang, mobile))):
+                    saved = (visuals.OUT / f"contribution-{name}{suffix}.svg").read_text(encoding="utf-8")
+                    self.assertEqual(saved, visuals.add_views(graph, {"stats": stats}))
+                    root = ET.fromstring(saved)
+                    self.assertEqual(root.get("viewBox"), ET.fromstring(graph).get("viewBox"))
+                    self.assertIsNone(root.get("width"))
+                    self.assertIsNone(root.get("height"))
+                    ids = [el.get("id") for el in root.iter() if el.get("id")]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    view = root.find(f'{ns}view[@id="stats"]')
+                    _, top, width, height = view.get("viewBox").split()
+                    self.assertGreaterEqual(int(top), int(ET.fromstring(graph).get("height")))
+                    self.assertEqual(f"0 0 {width} {height}", ET.fromstring(stats).get("viewBox"))
+                    self.assertEqual(root.find(f'{ns}svg[@id="content-stats"]/{ns}title').text,
+                                     ET.fromstring(stats).find(f"{ns}title").text)
 
     def test_mobile_lower_sections_have_readable_type(self):
         ns = "{http://www.w3.org/2000/svg}"
@@ -328,7 +363,14 @@ class ProfileTests(unittest.TestCase):
                     ids = [el.get("id") for el in root.iter() if el.get("id")]
                     self.assertEqual(len(ids), len(set(ids)))
                     views = root.findall(f"{ns}view")
-                    self.assertEqual({v.get("id"): v.get("viewBox") for v in views}, bounds)
+                    expected = dict(bounds)
+                    y = layout["height"]
+                    for section, raw in visuals.shelf(lang, mobile).items():
+                        panel = ET.fromstring(raw)
+                        y += 4
+                        expected[section] = f'0 {y} {panel.get("width")} {panel.get("height")}'
+                        y += int(panel.get("height"))
+                    self.assertEqual({v.get("id"): v.get("viewBox") for v in views}, expected)
                     for view in views:
                         self.assertEqual(view.get("preserveAspectRatio"), "none")
                         self.assertIn("content-" + view.get("id"), ids)
@@ -355,31 +397,32 @@ class ProfileTests(unittest.TestCase):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             parser = Pictures()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            self.assertEqual(len(parser.items), 13)
-            keys = ("intro", "hero", "twin", "hashmm", "autumn", "applykit", "resume", "footer")
+            keys = ["intro", "hero", "twin", "hashmm", "autumn", "applykit", "resume",
+                    "footer", "stats", "calendar", "library"]
+            for key in visuals.PROJECTS:
+                keys.extend(["action-" + key, "cover-" + key])
+            keys.extend(["notebook", "example"])
+            self.assertEqual(len(parser.items), len(keys))
             variants = (
                 ("(max-width: 600px) and (prefers-reduced-motion: reduce)", "-mobile", "-static"),
                 ("(prefers-reduced-motion: reduce)", "", "-static"),
                 ("(max-width: 600px)", "-mobile", ""),
                 ("(min-width: 0px)", "", ""),
             )
-            for key, sources in zip(keys, parser.items[:8]):
-                self.assertEqual(len(sources), len(variants))
+            for key, sources in zip(keys, parser.items):
+                if key.startswith("cover-"):
+                    for item, suffix, extra in zip(sources, ["-static", ""], [" and (prefers-reduced-motion: reduce)", ""]):
+                        self.assertEqual(item["media"], "(max-width: 383px)" + extra)
+                        self.assertEqual(item["srcset"], f"./assets/profile/hero-scene-mobile-{lang}{suffix}.svg#gutter")
+                    sources = sources[2:]
+                # The ordinary calendar is the default view of the activity file.
+                self.assertEqual(len(sources), 3 if key == "calendar" else 4)
+                base = "contribution" if key in ("stats", "calendar") else "hero-scene"
+                fragment = "" if key == "calendar" else f"#{key}"
                 for item, (media, size, motion) in zip(sources, variants):
                     self.assertEqual(item["media"], media)
-                    path = f"./assets/profile/hero-scene{size}-{lang}{motion}.svg"
-                    self.assertEqual(item["srcset"], f"{path}#{key}")
-            for sources in parser.items[8:]:
-                self.assertIn(len(sources), (1, 3))
-                if len(sources) == 1:
-                    self.assertIn("-mobile-", sources[0]["srcset"])
-                if len(sources) == 3:
-                    self.assertIn("max-width: 600px", sources[0]["media"])
-                    self.assertIn("prefers-reduced-motion: reduce", sources[0]["media"])
-                    self.assertIn("-mobile-", sources[0]["srcset"])
-                    self.assertTrue(sources[0]["srcset"].endswith(f"{lang}-static.svg"))
-                    self.assertTrue(sources[1]["srcset"].endswith(f"{lang}-static.svg"))
-                    self.assertTrue(sources[2]["srcset"].endswith(f"{lang}.svg"))
+                    path = f"./assets/profile/{base}{size}-{lang}{motion}.svg"
+                    self.assertEqual(item["srcset"], path + fragment)
 
     def test_desktop_lower_sections_keep_full_width_and_readable_type(self):
         ns = "{http://www.w3.org/2000/svg}"
@@ -420,13 +463,28 @@ class ProfileTests(unittest.TestCase):
                     rows[y] = x
                 self.assertEqual(len(rows), 5 if mobile else 2)
 
-    def test_new_section_and_responsive_assets(self):
+    def test_native_disclosures_preserve_project_actions(self):
         for lang, filename in (("zh", "README.md"), ("en", "README.en.md")):
             source = (ROOT / filename).read_text(encoding="utf-8")
-            self.assertNotIn("craft-", source.split("<details>", 1)[0])
-            self.assertIn('id="craft"', source)
-            for suffix in (f"craft-{lang}.svg", f"craft-{lang}-static.svg", f"craft-mobile-{lang}.svg", f"craft-mobile-{lang}-static.svg"):
-                self.assertIn(suffix, source)
+            top, library, notes = source.split("<details>")
+            self.assertNotIn("#library", top)
+            for section, key in ((library, "library"), (notes, "notebook")):
+                summary = section.split("</summary>", 1)[0]
+                self.assertIn("<summary>", summary)
+                self.assertIn(f"hero-scene-{lang}.svg#{key}", summary)
+                self.assertRegex(summary, r'alt="[^"]+"')
+            self.assertEqual(library.count("<strong>"), 5)
+            self.assertEqual(library.count('align="right"'), 5)
+            self.assertEqual(library.count('align="left"'), 5)
+            for link in ("#核心能力", "#系统架构", "COMMUNITY.md", "/SECURITY.md", "#下载与使用",
+                         "ApplyKit/releases", "jianlitianxie#使用", "EVALUATION-PROJECTS.md", "IMPLEMENTATION-STATUS.md"):
+                self.assertIn(link, library)
+            for item in ("Go", "Python", "Kotlin", "Docker", "PostgreSQL", "Redis", "TypeScript", "GitHub Actions"):
+                self.assertIn(item, notes)
+            for key in ("craft", "stack"):
+                self.assertIn(f'id="{key}"', notes)
+            for previous in ("focus-", "craft-", "toolbox-"):
+                self.assertNotIn("assets/profile/" + previous, source)
 
     def test_local_links_and_languages(self):
         for lang, name in (("zh", "README.md"), ("en", "README.en.md")):

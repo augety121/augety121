@@ -6,8 +6,10 @@ from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from project_marks import box, image, jump, thumbnail
+from reading import shelf
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "profile"
@@ -161,7 +163,7 @@ def footer(lang, animated, mobile=False):
 
 
 def scene(lang, animated, mobile=False):
-    """One resource with eight native SVG views, each under a separate HTML link or image."""
+    """Share a single resource between the project links and both disclosures."""
     layout = studio(mobile)
     w, h = layout["width"], layout["height"]
     parts = [_intro(lang, mobile), _hero(lang, animated, mobile)]
@@ -191,13 +193,31 @@ def scene(lang, animated, mobile=False):
         layer = image(data, 0, 0, w, h, "xMidYMid slice")
         backdrop += f'<g class="{theme}">{layer}' + box(0, 0, w, h, 0, f"url(#{gradient})") + "</g>"
     # Do not set absolute width or height. Each view supplies its intrinsic ratio.
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">
+    artwork = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">
 <title>{title}</title>
 {"".join(views)}
 <defs>{scene_defs(w, h, mobile)}<style>{style}</style></defs>
 <g clip-path="url(#scene)">{backdrop}{"".join(pieces)}</g>
 </svg>
 """
+    return add_views(artwork, shelf(lang, mobile))
+
+
+def add_views(document, panels):
+    """Expose generated panels by fragment without changing the default view."""
+    _, _, width, bottom = map(int, ET.fromstring(document).get("viewBox").split())
+    opening, _, body = document.partition(">")
+    opening = opening.replace(f' width="{width}" height="{bottom}"', "")
+    layers = [opening + ">" + body.rsplit("</svg>", 1)[0]]
+    for name, panel in panels.items():
+        _, _, w, h = map(int, ET.fromstring(panel).get("viewBox").split())
+        y = bottom + 4
+        layers.append(f'<view id="{name}" viewBox="0 {y} {w} {h}" preserveAspectRatio="none"/>')
+        # Nested SVGs share clip IDs with their parent document.
+        panel = panel.replace('id="frame"', f'id="frame-{name}"').replace("url(#frame)", f"url(#frame-{name})")
+        layers.append(panel.replace("<svg ", f'<svg id="content-{name}" y="{y}" ', 1))
+        bottom = y + h
+    return "".join(layers) + "</svg>\n"
 
 
 def scene_defs(w, h, mobile):

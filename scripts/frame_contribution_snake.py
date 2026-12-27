@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from build_profile_assets import OUT, MUTED, svg
+from build_profile_assets import OUT, MUTED, add_views, svg
 
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
@@ -87,8 +87,14 @@ def main():
     source = (OUT / "contribution-snake.svg").read_text(encoding="utf-8")
     calendar = (OUT / "contributions-static.svg").read_text(encoding="utf-8")
     # Render every variant before writing, so invalid input never replaces good assets.
-    rendered = {f"contribution-{'mobile-' if mobile else ''}{lang}.svg": render(source, lang, mobile) for lang in ("zh", "en") for mobile in (False, True)}
-    rendered.update({f"contribution-{'mobile-' if mobile else ''}{lang}-static.svg": render_static(calendar, source, lang, mobile) for lang in ("zh", "en") for mobile in (False, True)})
+    rendered = {}
+    for lang in ("zh", "en"):
+        for mobile in (False, True):
+            name = ("mobile-" if mobile else "") + lang
+            stats = (OUT / f"stats-{name}.svg").read_text(encoding="utf-8")
+            for suffix, graph in (("", render(source, lang, mobile)),
+                                  ("-static", render_static(calendar, source, lang, mobile))):
+                rendered[f"contribution-{name}{suffix}.svg"] = add_views(graph, {"stats": stats})
     for filename, content in rendered.items():
         (OUT / filename).write_text(content, encoding="utf-8", newline="\n")
     print("Framed eight bilingual animated/static contribution variants.")

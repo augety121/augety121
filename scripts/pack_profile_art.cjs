@@ -14,8 +14,33 @@ const pictures = {
   applykit: '05-image', resume: '06-video'
 }
 
+// Keep only the small panoramic crops and covers used by the README.
+async function packReading() {
+  const backgrounds = path.resolve(cards, '../Backgrounds')
+  const panels = { panoramas: {}, books: {} }
+  for (const [key, file, centre] of [
+    ['hills', '06-video', .72], ['arcade', '03-game-arcade', .69],
+    ['walk', '04-marketing', .54], ['water', '05-image', .67]
+  ]) {
+    const picture = sharp(path.join(backgrounds, file + '.webp'))
+    const { width, height } = await picture.metadata()
+    const h = Math.round(width / 4.3)
+    const data = await picture.extract({ left: 0, top: Math.round(height * centre - h / 2), width, height: h })
+      .resize(860, 200).jpeg({ quality: 78, mozjpeg: true }).toBuffer()
+    panels.panoramas[key] = data.toString('base64')
+  }
+  for (const [key, file] of Object.entries({ twin: '02-motion-portal', ...pictures })) {
+    const data = await sharp(path.join(cards, file + '.webp')).resize(112, 140, { fit: 'cover' })
+      .jpeg({ quality: 88, mozjpeg: true }).toBuffer()
+    panels.books[key] = data.toString('base64')
+  }
+  await fs.writeFile(path.join(art, 'reading.json'), JSON.stringify(panels) + '\n')
+}
+
 async function pack() {
-  if (!cards) throw new Error('Pass the directory with the four studio thumbnails.')
+  if (!cards) throw new Error('Pass the Cards directory next to the Backgrounds directory.')
+  await packReading()
+  if (process.argv.includes('--reading-only')) return
   const output = { details: {} }
   for (const [project, name] of Object.entries(pictures)) {
     const data = await sharp(path.join(cards, name + '.webp'))
